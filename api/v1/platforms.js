@@ -1,0 +1,18 @@
+// GET /api/v1/platforms — every supported platform and what it can return.
+import { PLATFORMS } from "../../lib/downloader.js";
+
+export default function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.status(200).json({
+    ok: true,
+    count: PLATFORMS.length,
+    platforms: PLATFORMS.map((p) => ({
+      id: p.id,
+      name: p.name,
+      domains: p.hosts,
+      media: p.media,
+      works_out_of_the_box: Boolean(p.native),
+    })),
+    note: "TikTok and direct media links work immediately. Other platforms run through the site owner's Cobalt instance (COBALT_API_URL).",
+  });
+}

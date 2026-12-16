@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipDrop API — Developer Documentation</title>
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 20 social platforms with one JSON endpoint.">
+<link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/">
+    <img src="/assets/clipdrop-logo.png" alt="ClipDrop logo" width="42" height="42">
+    <span>Clip<em>Drop</em></span>
+  </a>
+  <nav class="nav-links">
+    <a href="/#platforms">Platforms</a>
+    <a href="/#how">How it works</a>
+    <a href="/#faq">FAQ</a>
+  </nav>
+  <a class="nav-cta" href="/">Open downloader</a>
+</header>
+
+<main class="docs">
+  <p class="badge">Developer API · v1</p>
+  <h1>ClipDrop API</h1>
+  <p>One endpoint turns any public social media link into direct download URLs — video (MP4, no watermark where the source provides a clean file), images (full size), and audio (MP3). Use it in your app, Telegram/Discord bot, or website. CORS is enabled, so browser calls work too.</p>
+
+  <h2>Quick start</h2>
+  <div class="endpoint"><span class="method">POST</span><code>/api/v1/download</code></div>
+<pre><code>curl -X POST https://your-site.vercel.app/api/v1/download \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.tiktok.com/@user/video/1234567890", "format": "auto"}'</code></pre>
+  <p>Or with GET, handy for quick tests:</p>
+<pre><code>curl "https://your-site.vercel.app/api/v1/download?url=https://www.tiktok.com/@user/video/1234567890&amp;format=audio"</code></pre>
+
+  <h3>Request fields</h3>
+  <table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>url</code></td><td>string, required</td><td>Public post link from any supported platform, or a direct media file link (MP4/WebM/MP3/JPG…).</td></tr>
+    <tr><td><code>format</code></td><td>string, optional</td><td><code>auto</code> (default, everything the post offers), <code>video</code>, <code>images</code>, or <code>audio</code>.</td></tr>
+    <tr><td><code>quality</code></td><td>string, optional</td><td>Preferred video height for Cobalt platforms: <code>360</code>, <code>480</code>, <code>720</code>, <code>1080</code> (default), <code>1440</code>, <code>2160</code>, <code>max</code>.</td></tr>
+  </table>
+
+  <h3>Response</h3>
+<pre><code>{
+  "ok": true,
+  "platform": "TikTok",
+  "platform_id": "tiktok",
+  "kind": "video",
+  "title": "Post caption here",
+  "author": "Creator Name",
+  "author_username": "creator",
+  "thumbnail": "https://…/cover.jpg",
+  "duration_seconds": 34,
+  "downloads": [
+    { "type": "video", "format": "MP4", "label": "Download HD — no watermark",
+      "quality": "HD · 8.4 MB", "url": "https://…/video-hd.mp4" },
+    { "type": "video", "format": "MP4", "label": "Download — no watermark",
+      "quality": "SD · 3.1 MB", "url": "https://…/video.mp4" },
+    { "type": "audio", "format": "MP3", "label": "Download audio only",
+      "quality": "MP3", "url": "https://…/audio.mp3" }
+  ]
+}</code></pre>
+  <p>TikTok photo slideshow posts return <code>"kind": "images"</code> with one <code>type: "image"</code> entry per slide at full size, plus the MP3. Download URLs are direct links to the platform's CDN — fetch or redirect to them promptly, as they can expire.</p>
+
+  <h2>Code examples</h2>
+  <h3>JavaScript (browser or Node)</h3>
+<pre><code>const res = await fetch("https://your-site.vercel.app/api/v1/download", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ url: link, format: "auto" }),
+});
+const data = await res.json();
+if (data.ok) {
+  const best = data.downloads[0];
+  console.log(best.label, best.url);
+}</code></pre>
+  <h3>Python</h3>
+<pre><code>import requests
+
+r = requests.post(
+    "https://your-site.vercel.app/api/v1/download",
+    json={"url": link, "format": "video", "quality": "1080"},
+    timeout=30,
+)
+data = r.json()
+if data["ok"]:
+    print(data["downloads"][0]["url"])</code></pre>
+
+  <h2>Other endpoints</h2>
+  <div class="endpoint"><span class="method get">GET</span><code>/api/v1/platforms</code></div>
+  <p>Every supported platform, its domains, and which media types it can return (video / images / audio).</p>
+  <div class="endpoint"><span class="method get">GET</span><code>/api/v1/health</code></div>
+  <p>Service status and which providers are connected (TikTok, direct files, Cobalt platforms).</p>
+
+  <h2>Supported platforms</h2>
+  <p>TikTok (video, images, MP3 — works immediately) · Instagram · Facebook · YouTube · X / Twitter · Pinterest · Reddit · Snapchat · Threads · LinkedIn · Twitch Clips · Vimeo · Dailymotion · SoundCloud · Tumblr · Bluesky · Bilibili · VK · Loom · OK.ru · direct media file links.</p>
+  <p>Platforms other than TikTok run through the site owner's Cobalt instance. If you are the owner and they return <code>provider_not_configured</code>, connect Cobalt first — steps are in the project README.</p>
+
+  <h2>API keys (for site owners)</h2>
+  <p>The API is open by default. To require keys, set <code>CLIPDROP_API_KEYS</code> in Vercel Environment Variables to a comma-separated list of keys you invent, then redeploy. Callers then send their key as a header:</p>
+<pre><code>curl -X POST https://your-site.vercel.app/api/v1/download \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: YOUR_KEY" \
+  -d '{"url": "https://…"}'</code></pre>
+  <p><code>Authorization: Bearer YOUR_KEY</code> also works. The ClipDrop website itself uses a separate internal endpoint, so enabling keys never breaks your own site.</p>
+
+  <h2>Errors</h2>
+  <table>
+    <tr><th>HTTP</th><th><code>code</code></th><th>Meaning</th></tr>
+    <tr><td>400</td><td><code>invalid_url</code> / <code>missing_url</code></td><td>Link missing or not a valid public URL.</td></tr>
+    <tr><td>400</td><td><code>unsupported_platform</code></td><td>Domain not in the supported list.</td></tr>
+    <tr><td>401</td><td><code>unauthorized</code></td><td>API key required but missing/invalid.</td></tr>
+    <tr><td>404</td><td><code>format_not_available</code></td><td>That post has no media of the requested format.</td></tr>
+    <tr><td>501</td><td><code>provider_not_configured</code></td><td>Owner has not connected Cobalt for that platform yet.</td></tr>
+    <tr><td>502</td><td><code>download_failed</code></td><td>Upstream fetch failed — private post, deleted post, or platform hiccup. Retry once.</td></tr>
+  </table>
+  <p>Errors always return JSON: <code>{ "ok": false, "code": "…", "message": "…" }</code>.</p>
+
+  <h2>Fair use</h2>
+  <ul>
+    <li>Download only content you own or have permission to save. Respect creators and each platform's terms.</li>
+    <li>Be gentle with request volume — this runs on the site owner's hosting and upstream providers have their own limits.</li>
+    <li>Private, deleted, DRM-protected or paywalled content cannot be fetched, by design.</li>
+  </ul>
+</main>
+
+<footer>
+  <img src="/assets/clipdrop-logo.png" alt="" width="30" height="30">
+  <p>ClipDrop API v1 — download only content you own or have permission to save.</p>
+</footer>
+</body>
+</html>

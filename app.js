@@ -19,6 +19,18 @@ const PLATFORMS = [
   { id: "vk",            name: "VK",           hosts: ["vk.com", "vkvideo.ru"],                color: "#0077ff", note: "Videos" },
   { id: "loom",          name: "Loom",         hosts: ["loom.com"],                            color: "#625df5", note: "Recordings" },
   { id: "odnoklassniki", name: "OK.ru",        hosts: ["ok.ru"],                               color: "#ee8208", note: "Videos" },
+  { id: "xiaohongshu",   name: "Xiaohongshu",  hosts: ["xiaohongshu.com", "xhslink.com"],      color: "#ff2442", note: "Video · Images · Beta" },
+  { id: "rumble",        name: "Rumble",       hosts: ["rumble.com"],                          color: "#85c742", note: "Videos · Beta" },
+  { id: "kick",          name: "Kick",         hosts: ["kick.com"],                            color: "#53fc18", note: "Clips · VOD · Beta" },
+  { id: "imgur",         name: "Imgur",        hosts: ["imgur.com"],                           color: "#1bb76e", note: "Images · GIF · Beta" },
+  { id: "spotify",       name: "Spotify",      hosts: ["open.spotify.com"],                    color: "#1db954", note: "Audio · Beta" },
+  { id: "telegram",      name: "Telegram",     hosts: ["t.me", "telegram.me"],                 color: "#26a5e4", note: "Public posts · Beta" },
+  { id: "sinaweibo",     name: "Weibo",        hosts: ["weibo.com", "weibo.cn"],               color: "#e6162d", note: "Video · Images · Beta" },
+  { id: "niconico",      name: "Niconico",     hosts: ["nicovideo.jp", "nico.ms"],             color: "#231815", note: "Videos · Beta" },
+  { id: "bandcamp",      name: "Bandcamp",     hosts: ["bandcamp.com"],                        color: "#1da0c3", note: "Audio · Beta" },
+  { id: "giphy",         name: "Giphy",        hosts: ["giphy.com"],                           color: "#00ff99", note: "GIF · Beta" },
+  { id: "odysee",        name: "Odysee",       hosts: ["odysee.com"],                          color: "#ef1970", note: "Videos · Beta" },
+  { id: "kuaishou",      name: "Kwai",         hosts: ["kuaishou.com", "kwai.com"],            color: "#ff4906", note: "Videos · Beta" },
 ];
 
 const $ = (id) => document.getElementById(id);

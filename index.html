@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
 <title>ClipDrop — All-in-One Social Media Downloader</title>
-<meta name="description" content="Download videos, reels, images and MP3 audio from TikTok, Instagram, Facebook, YouTube, X and 15+ more platforms. No watermark, HD, free. Developer API included.">
+<meta name="description" content="Download videos, reels, images and MP3 audio from TikTok, Instagram, Facebook, YouTube, X and 25+ more platforms. No watermark, HD, free. Developer API included.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
 <link rel="apple-touch-icon" href="/assets/clipdrop-logo.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="nav">
+<header class="nav"><div class="nav-inner">
   <a class="brand" href="/">
     <img src="/assets/clipdrop-logo.png" alt="ClipDrop logo" width="42" height="42">
     <span>Clip<em>Drop</em></span>
@@ -22,11 +23,11 @@
     <a href="#faq">FAQ</a>
   </nav>
   <a class="nav-cta" href="/docs.html">Developer API</a>
-</header>
+</div></header>
 
 <main>
   <section class="hero">
-    <p class="badge">20 platforms · Video · Images · MP3</p>
+    <p class="badge">32 platforms · Video · Images · MP3</p>
     <h1>Every social media download.<br><span class="grad">One drop. No watermark.</span></h1>
     <p class="sub">Paste a link from TikTok, Instagram, Facebook, YouTube, X and more — get the clean HD video, the full-size images, or the MP3 audio. Free, no sign-up, phone and desktop.</p>
 
@@ -87,7 +88,7 @@
     <h2>All social media. One place.</h2>
     <p class="section-sub">Video, photo slideshows and audio — with the real platform icons, no emojis.</p>
     <div class="platform-grid" id="platform-grid"></div>
-    <p class="section-note">TikTok (video, images, MP3) and direct file links work immediately. The rest run through your Cobalt instance — connect it once in Vercel and every platform above turns on. Steps are in the README.</p>
+    <p class="section-note">TikTok (video, images, MP3) and direct file links work immediately. The rest run through your Cobalt instance — connect it once in Vercel and the main platforms above turn on. Newest additions are marked Beta and depend on upstream support. Steps are in the README.</p>
   </section>
 
   <section id="how" class="section">
@@ -111,7 +112,7 @@
   -H "Content-Type: application/json" \
   -d '{"url": "https://www.tiktok.com/@user/video/123", "format": "auto"}'</code></pre>
       <div class="api-points">
-        <span>Video · Images · MP3</span><span>20 platforms</span><span>CORS enabled</span><span>Optional API keys</span>
+        <span>Video · Images · MP3</span><span>32 platforms</span><span>CORS enabled</span><span>Optional API keys</span>
       </div>
     </div>
   </section>

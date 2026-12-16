@@ -1,6 +1,6 @@
 {
   "name": "clipdrop",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "ClipDrop — all-in-one social media downloader (video, images, MP3) with a public developer API. Ready for Vercel.",

@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
 <title>ClipDrop API — Developer Documentation</title>
-<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 20 social platforms with one JSON endpoint.">
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 32 social platforms with one JSON endpoint.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="nav">
+<header class="nav"><div class="nav-inner">
   <a class="brand" href="/">
     <img src="/assets/clipdrop-logo.png" alt="ClipDrop logo" width="42" height="42">
     <span>Clip<em>Drop</em></span>
@@ -20,7 +21,7 @@
     <a href="/#faq">FAQ</a>
   </nav>
   <a class="nav-cta" href="/">Open downloader</a>
-</header>
+</div></header>
 
 <main class="docs">
   <p class="badge">Developer API · v1</p>
@@ -36,12 +37,12 @@
 <pre><code>curl "https://your-site.vercel.app/api/v1/download?url=https://www.tiktok.com/@user/video/1234567890&amp;format=audio"</code></pre>
 
   <h3>Request fields</h3>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Field</th><th>Type</th><th>Description</th></tr>
     <tr><td><code>url</code></td><td>string, required</td><td>Public post link from any supported platform, or a direct media file link (MP4/WebM/MP3/JPG…).</td></tr>
     <tr><td><code>format</code></td><td>string, optional</td><td><code>auto</code> (default, everything the post offers), <code>video</code>, <code>images</code>, or <code>audio</code>.</td></tr>
     <tr><td><code>quality</code></td><td>string, optional</td><td>Preferred video height for Cobalt platforms: <code>360</code>, <code>480</code>, <code>720</code>, <code>1080</code> (default), <code>1440</code>, <code>2160</code>, <code>max</code>.</td></tr>
-  </table>
+  </table></div>
 
   <h3>Response</h3>
 <pre><code>{
@@ -96,7 +97,7 @@ if data["ok"]:
   <p>Service status and which providers are connected (TikTok, direct files, Cobalt platforms).</p>
 
   <h2>Supported platforms</h2>
-  <p>TikTok (video, images, MP3 — works immediately) · Instagram · Facebook · YouTube · X / Twitter · Pinterest · Reddit · Snapchat · Threads · LinkedIn · Twitch Clips · Vimeo · Dailymotion · SoundCloud · Tumblr · Bluesky · Bilibili · VK · Loom · OK.ru · direct media file links.</p>
+  <p>TikTok (video, images, MP3 — works immediately) · Instagram · Facebook · YouTube · X / Twitter · Pinterest · Reddit · Snapchat · Threads · LinkedIn · Twitch Clips · Vimeo · Dailymotion · SoundCloud · Tumblr · Bluesky · Bilibili · VK · Loom · OK.ru · Xiaohongshu · Rumble · Kick · Imgur · Spotify · Telegram · Weibo · Niconico · Bandcamp · Giphy · Odysee · Kuaishou/Kwai · direct media file links. The newest additions are beta and depend on upstream (Cobalt) support.</p>
   <p>Platforms other than TikTok run through the site owner's Cobalt instance. If you are the owner and they return <code>provider_not_configured</code>, connect Cobalt first — steps are in the project README.</p>
 
   <h2>API keys (for site owners)</h2>
@@ -108,7 +109,7 @@ if data["ok"]:
   <p><code>Authorization: Bearer YOUR_KEY</code> also works. The ClipDrop website itself uses a separate internal endpoint, so enabling keys never breaks your own site.</p>
 
   <h2>Errors</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>HTTP</th><th><code>code</code></th><th>Meaning</th></tr>
     <tr><td>400</td><td><code>invalid_url</code> / <code>missing_url</code></td><td>Link missing or not a valid public URL.</td></tr>
     <tr><td>400</td><td><code>unsupported_platform</code></td><td>Domain not in the supported list.</td></tr>
@@ -116,7 +117,7 @@ if data["ok"]:
     <tr><td>404</td><td><code>format_not_available</code></td><td>That post has no media of the requested format.</td></tr>
     <tr><td>501</td><td><code>provider_not_configured</code></td><td>Owner has not connected Cobalt for that platform yet.</td></tr>
     <tr><td>502</td><td><code>download_failed</code></td><td>Upstream fetch failed — private post, deleted post, or platform hiccup. Retry once.</td></tr>
-  </table>
+  </table></div>
   <p>Errors always return JSON: <code>{ "ok": false, "code": "…", "message": "…" }</code>.</p>
 
   <h2>Fair use</h2>

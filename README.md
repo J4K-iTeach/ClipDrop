@@ -1,7 +1,7 @@
 # ClipDrop — All-in-One Social Media Downloader (Vercel-ready)
 
 Paste a link → download the **video (MP4, no watermark), images (full size),
-or audio (MP3)**. Real brand icons for all 20 platforms, format picker,
+or audio (MP3)**. Real brand icons for all 32 platforms, format picker,
 mobile-friendly dark UI — plus a **public developer API** so other people can
 build on your platform.
 
@@ -13,7 +13,7 @@ direct media file links.
 **Works immediately after deploy:** TikTok video (no-watermark HD/SD), TikTok
 photo slideshows (every image, full size), TikTok MP3 audio, and direct
 MP4/WebM/MP3/JPG links you have rights to.
-**One extra step:** the other 19 platforms run through a Cobalt instance you
+**One extra step:** the other platforms run through a Cobalt instance you
 control (free, open source) — see step 3 below.
 
 > Download only content you own or have permission to save. ClipDrop does not
@@ -43,7 +43,7 @@ Open your site, paste any public TikTok link, tap **Download**. Video posts
 give no-watermark HD/SD + MP3; photo posts give every image + MP3. Use the
 format pills (Everything / Video MP4 / Images / Audio MP3) to filter.
 
-## 3. Turn on the other 19 platforms (Instagram, Facebook, YouTube, …)
+## 3. Turn on the other platforms (Instagram, Facebook, YouTube, …)
 
 These need a backend fetcher. ClipDrop uses
 [Cobalt](https://github.com/imputnet/cobalt) (free, open source):
@@ -68,7 +68,7 @@ Full docs live on your site at **`/docs.html`**. Summary:
 |---|---|
 | `POST /api/v1/download` `{url, format?, quality?}` | Link → JSON download URLs (video/images/MP3) |
 | `GET /api/v1/download?url=…&format=audio` | Same, via query string |
-| `GET /api/v1/platforms` | All 20 platforms + media types |
+| `GET /api/v1/platforms` | All 32 platforms + media types |
 | `GET /api/v1/health` | Status + which providers are connected |
 
 - CORS is enabled — browser apps, bots and servers can all call it.
@@ -80,7 +80,7 @@ Full docs live on your site at **`/docs.html`**. Summary:
 ## Project structure
 
 ```
-index.html          Downloader page (format pills, 20 platforms, API section)
+index.html          Downloader page (format pills, 32 platforms, API section)
 docs.html           Public API documentation page
 styles.css          ClipDrop violet/blue dark theme, mobile responsive
 app.js              Paste/detect/fetch UI, image slideshow grid, history

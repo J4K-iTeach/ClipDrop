@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
 <title>ClipDrop API — Developer Documentation</title>
-<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 32 social platforms with one JSON endpoint.">
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 40 social platforms with one JSON endpoint.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
 <link rel="stylesheet" href="/styles.css">
+<script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="nav"><div class="nav-inner">
@@ -20,7 +21,10 @@
     <a href="/#how">How it works</a>
     <a href="/#faq">FAQ</a>
   </nav>
-  <a class="nav-cta" href="/">Open downloader</a>
+  <button id="theme-btn" class="theme-btn" aria-label="Toggle light or dark mode" title="Light / Dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
+    </button>
+    <a class="nav-cta" href="/">Downloader</a>
 </div></header>
 
 <main class="docs">
@@ -30,11 +34,11 @@
 
   <h2>Quick start</h2>
   <div class="endpoint"><span class="method">POST</span><code>/api/v1/download</code></div>
-<pre><code>curl -X POST https://your-site.vercel.app/api/v1/download \
+<pre><code>curl -X POST https://clipdrop-ten-sage.vercel.app/api/v1/download \
   -H "Content-Type: application/json" \
   -d '{"url": "https://www.tiktok.com/@user/video/1234567890", "format": "auto"}'</code></pre>
   <p>Or with GET, handy for quick tests:</p>
-<pre><code>curl "https://your-site.vercel.app/api/v1/download?url=https://www.tiktok.com/@user/video/1234567890&amp;format=audio"</code></pre>
+<pre><code>curl "https://clipdrop-ten-sage.vercel.app/api/v1/download?url=https://www.tiktok.com/@user/video/1234567890&amp;format=audio"</code></pre>
 
   <h3>Request fields</h3>
   <div class="table-wrap"><table>
@@ -68,7 +72,7 @@
 
   <h2>Code examples</h2>
   <h3>JavaScript (browser or Node)</h3>
-<pre><code>const res = await fetch("https://your-site.vercel.app/api/v1/download", {
+<pre><code>const res = await fetch("https://clipdrop-ten-sage.vercel.app/api/v1/download", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ url: link, format: "auto" }),
@@ -82,7 +86,7 @@ if (data.ok) {
 <pre><code>import requests
 
 r = requests.post(
-    "https://your-site.vercel.app/api/v1/download",
+    "https://clipdrop-ten-sage.vercel.app/api/v1/download",
     json={"url": link, "format": "video", "quality": "1080"},
     timeout=30,
 )
@@ -102,7 +106,7 @@ if data["ok"]:
 
   <h2>API keys (for site owners)</h2>
   <p>The API is open by default. To require keys, set <code>CLIPDROP_API_KEYS</code> in Vercel Environment Variables to a comma-separated list of keys you invent, then redeploy. Callers then send their key as a header:</p>
-<pre><code>curl -X POST https://your-site.vercel.app/api/v1/download \
+<pre><code>curl -X POST https://clipdrop-ten-sage.vercel.app/api/v1/download \
   -H "Content-Type: application/json" \
   -H "x-api-key: YOUR_KEY" \
   -d '{"url": "https://…"}'</code></pre>
@@ -115,6 +119,7 @@ if data["ok"]:
     <tr><td>400</td><td><code>unsupported_platform</code></td><td>Domain not in the supported list.</td></tr>
     <tr><td>401</td><td><code>unauthorized</code></td><td>API key required but missing/invalid.</td></tr>
     <tr><td>404</td><td><code>format_not_available</code></td><td>That post has no media of the requested format.</td></tr>
+    <tr><td>429</td><td><code>rate_limited</code></td><td>Over 60 requests/minute from your IP. Wait a minute and retry.</td></tr>
     <tr><td>501</td><td><code>provider_not_configured</code></td><td>Owner has not connected Cobalt for that platform yet.</td></tr>
     <tr><td>502</td><td><code>download_failed</code></td><td>Upstream fetch failed — private post, deleted post, or platform hiccup. Retry once.</td></tr>
   </table></div>
@@ -126,7 +131,21 @@ if data["ok"]:
     <li>Be gentle with request volume — this runs on the site owner's hosting and upstream providers have their own limits.</li>
     <li>Private, deleted, DRM-protected or paywalled content cannot be fetched, by design.</li>
   </ul>
+  <h2>Speed, caching and limits</h2>
+  <ul>
+    <li>Repeat requests for the same link return from cache for 10 minutes — look for <code>"cached": true</code> and <code>response_time_ms</code> in the response.</li>
+    <li>Tracking parameters (<code>utm_*</code>, <code>igsh</code>, <code>fbclid</code>, share tokens) are stripped automatically, so shared links still hit the cache.</li>
+    <li>Upstream calls time out cleanly and retry once on transient failures, so you get an answer or a clear error — never a hang.</li>
+    <li>Fair-use limit: 60 requests per minute per IP on the public API (<code>429 rate_limited</code> after that).</li>
+    <li>Shared text works too: send <code>"Check this out https://…"</code> and ClipDrop extracts the first link automatically. Links without <code>https://</code> are also accepted.</li>
+    <li>Format aliases are accepted: <code>mp4</code> = video, <code>mp3</code> = audio, <code>photo</code>/<code>photos</code> = images. Identical simultaneous requests are merged into one upstream fetch.</li>
+    <li>Responses include <code>source_url</code> (the cleaned canonical link), <code>cached</code> and <code>response_time_ms</code>, plus <code>X-Response-Time</code> / <code>X-RateLimit-Remaining</code> headers.</li>
+  </ul>
 </main>
+<script>
+  const t=document.getElementById("theme-btn");
+  t&&t.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;localStorage.setItem("clipdrop-theme",next);});
+</script>
 
 <footer>
   <img src="/assets/clipdrop-logo.png" alt="" width="30" height="30">

@@ -31,6 +31,14 @@ const PLATFORMS = [
   { id: "giphy",         name: "Giphy",        hosts: ["giphy.com"],                           color: "#00ff99", note: "GIF · Beta" },
   { id: "odysee",        name: "Odysee",       hosts: ["odysee.com"],                          color: "#ef1970", note: "Videos · Beta" },
   { id: "kuaishou",      name: "Kwai",         hosts: ["kuaishou.com", "kwai.com"],            color: "#ff4906", note: "Videos · Beta" },
+  { id: "douyin",        name: "Douyin",       hosts: ["douyin.com", "iesdouyin.com"],         color: "#161823", note: "Video · Images · MP3 · Beta" },
+  { id: "streamable",    name: "Streamable",   hosts: ["streamable.com"],                      color: "#0f90fa", note: "Videos" },
+  { id: "mixcloud",      name: "Mixcloud",     hosts: ["mixcloud.com"],                        color: "#5000ff", note: "Audio · Beta" },
+  { id: "ted",           name: "TED",          hosts: ["ted.com"],                             color: "#e62b1e", note: "Talks · Beta" },
+  { id: "mastodon",      name: "Mastodon",     hosts: ["mastodon.social"],                     color: "#6364ff", note: "Video · Images · Beta" },
+  { id: "capcut",        name: "CapCut",       hosts: ["capcut.com", "capcutshare.com"],       color: "#111111", note: "Templates · Beta" },
+  { id: "lemon8",        name: "Lemon8",       hosts: ["lemon8-app.com"],                      color: "#f5c518", note: "Video · Photos · Beta" },
+  { id: "peertube",      name: "PeerTube",     hosts: ["peertube.tv"],                         color: "#f1680d", note: "Videos · Beta" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -46,26 +54,47 @@ document.querySelectorAll(".pill").forEach((pill) => {
   });
 });
 
+function extractUrl(raw) {
+  const text = String(raw || "").trim();
+  const m = text.match(/https?:\/\/[^\s<>"']+/i) || text.match(/(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>"']*)?/i);
+  if (!m) return text;
+  let url = m[0].replace(/[),.;!?\]}]+$/, "");
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  return url;
+}
+const escapeHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
 function detectPlatform(raw) {
   try {
-    const u = new URL(raw.trim());
+    const u = new URL(extractUrl(raw));
     if (/\.(mp4|webm|mov|m4v|mp3|m4a|jpg|jpeg|png|webp|gif)(\?|$)/i.test(u.pathname))
       return { name: "Direct file", note: "your own media file" };
     return PLATFORMS.find((p) => p.hosts.some((h) => u.hostname === h || u.hostname.endsWith("." + h))) || null;
   } catch { return null; }
 }
 
-input.addEventListener("input", () => {
-  const p = detectPlatform(input.value);
+function syncInputUi() {
+  $("clear-btn").hidden = !input.value;
+  const p = input.value.trim() ? detectPlatform(input.value) : null;
   hint.hidden = !p;
   if (p) hint.innerHTML = `Detected: <b>${p.name}</b> — ${p.note}. Tap Download.`;
+}
+input.addEventListener("input", syncInputUi);
+
+$("clear-btn").addEventListener("click", () => {
+  input.value = "";
+  errorBox.hidden = true;
+  result.hidden = true;
+  syncInputUi();
+  input.focus();
 });
 
 $("paste-btn").addEventListener("click", async () => {
   try {
-    input.value = await navigator.clipboard.readText();
-    input.dispatchEvent(new Event("input"));
-    input.focus();
+    input.value = extractUrl(await navigator.clipboard.readText());
+    syncInputUi();
+    if (detectPlatform(input.value)) form.requestSubmit();
+    else input.focus();
   } catch {
     input.focus();
     showError("Clipboard is blocked by the browser — long-press the box and tap Paste instead.");
@@ -78,12 +107,20 @@ function showError(msg) {
   result.hidden = true;
 }
 
+let activeRequest = null;
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const url = input.value.trim();
+  const url = extractUrl(input.value);
   if (!url) return showError("Paste a link first.");
+  input.value = url;
+  syncInputUi();
+  activeRequest?.abort();
+  const ctrl = new AbortController();
+  activeRequest = ctrl;
+  const timer = setTimeout(() => ctrl.abort(), 30000);
   errorBox.hidden = true;
   result.hidden = true;
+  $("skeleton").hidden = false;
   fetchBtn.disabled = true;
   fetchBtn.querySelector("span").textContent = "Fetching…";
   try {
@@ -91,16 +128,22 @@ form.addEventListener("submit", async (e) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url, format: selectedFormat }),
+      signal: ctrl.signal,
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) throw new Error(data.message || "Could not fetch that link. Check that the post is public and try again.");
     renderResult(data);
-    saveHistory(url, data.title);
   } catch (err) {
-    showError(err.message);
+    if (err.name === "AbortError" && activeRequest !== ctrl) return; // superseded by a newer tap
+    showError(err.name === "AbortError" ? "That took too long. Check your connection and tap Download again." : err.message);
   } finally {
-    fetchBtn.disabled = false;
-    fetchBtn.querySelector("span").textContent = "Download";
+    clearTimeout(timer);
+    if (activeRequest === ctrl) {
+      activeRequest = null;
+      $("skeleton").hidden = true;
+      fetchBtn.disabled = false;
+      fetchBtn.querySelector("span").textContent = "Download";
+    }
   }
 });
 
@@ -120,6 +163,24 @@ function renderResult(data) {
   const thumb = $("result-thumb");
   if (data.thumbnail) { thumb.src = data.thumbnail; thumb.hidden = false; } else thumb.hidden = true;
 
+  // Preview before save: play the best video/audio right here.
+  const preview = $("result-preview");
+  preview.innerHTML = "";
+  const pv = data.downloads.find((d) => d.type === "video") || data.downloads.find((d) => d.type === "audio");
+  if (pv && pv.type === "video") {
+    const v = document.createElement("video");
+    v.controls = true; v.playsInline = true; v.preload = "metadata";
+    if (data.thumbnail) v.poster = data.thumbnail;
+    v.src = pv.url;
+    preview.appendChild(v);
+    preview.hidden = false;
+  } else if (pv && pv.type === "audio") {
+    const a = document.createElement("audio");
+    a.controls = true; a.preload = "metadata"; a.src = pv.url;
+    preview.appendChild(a);
+    preview.hidden = false;
+  } else preview.hidden = true;
+
   // Image slideshow preview grid — tap any image to open/download it.
   const images = data.downloads.filter((d) => d.type === "image");
   const grid = $("result-images");
@@ -130,7 +191,7 @@ function renderResult(data) {
       const a = document.createElement("a");
       a.href = d.url; a.target = "_blank"; a.rel = "noopener";
       a.title = `Image ${i + 1} — tap to download`;
-      a.innerHTML = `<img src="${d.thumbnail || d.url}" alt="Image ${i + 1}" loading="lazy"><span>${i + 1}</span>`;
+      a.innerHTML = `<img src="${escapeHtml(d.thumbnail || d.url)}" alt="Image ${i + 1}" loading="lazy" decoding="async"><span>${i + 1}</span>`;
       grid.appendChild(a);
     });
   }
@@ -143,41 +204,78 @@ function renderResult(data) {
     a.target = "_blank";
     a.rel = "noopener";
     a.className = "dl-btn" + (i > 0 ? " secondary" : "");
-    a.innerHTML = `${TYPE_ICONS[d.type] || TYPE_ICONS.video}<span>${d.label}</span>${d.quality ? `<small>${d.quality}</small>` : ""}`;
+    a.innerHTML = `${TYPE_ICONS[d.type] || TYPE_ICONS.video}<span>${escapeHtml(d.label)}</span>${d.quality ? `<small>${escapeHtml(d.quality)}</small>` : ""}`;
     box.appendChild(a);
   });
+  const speed = $("result-speed");
+  if (typeof data.response_time_ms === "number") {
+    const secs = (data.response_time_ms / 1000).toFixed(data.response_time_ms < 1000 ? 2 : 1);
+    speed.textContent = data.cached ? `Ready instantly from cache · ${secs}s` : `Ready in ${secs}s`;
+    speed.hidden = false;
+  } else speed.hidden = true;
   result.hidden = false;
   result.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-/* Recent links (this browser only) */
-const KEY = "clipdrop-history";
-function saveHistory(url, title) {
-  const items = JSON.parse(localStorage.getItem(KEY) || "[]").filter((i) => i.url !== url);
-  items.unshift({ url, title: title || url });
-  localStorage.setItem(KEY, JSON.stringify(items.slice(0, 6)));
-  renderHistory();
-}
-function renderHistory() {
-  const items = JSON.parse(localStorage.getItem(KEY) || "[]");
-  $("history-wrap").hidden = items.length === 0;
-  const list = $("history-list");
-  list.innerHTML = "";
-  items.forEach((i) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.textContent = i.title;
-    b.title = i.url;
-    b.onclick = () => { input.value = i.url; input.dispatchEvent(new Event("input")); form.requestSubmit(); };
-    li.appendChild(b);
-    list.appendChild(li);
-  });
-}
-renderHistory();
 
 /* Supported platforms grid with real brand icons */
-$("platform-grid").innerHTML = PLATFORMS.map((p) => `
-  <div class="platform-card">
-    <div class="platform-icon" style="background:${p.color}"><img src="/assets/icons/${p.id}.svg" alt="${p.name} icon"></div>
+const mediaOf = (p) => {
+  const n = p.note.toLowerCase();
+  const tags = [];
+  if (/video|reel|clip|short|spotlight|stories|recording|talk|template|vod|live|watch/.test(n)) tags.push("video");
+  if (/image|photo|carousel|gif|pin/.test(n)) tags.push("images");
+  if (/audio|mp3|music|track/.test(n)) tags.push("audio");
+  return tags.length ? tags : ["video"];
+};
+$("platform-grid").innerHTML = PLATFORMS.map((p, i) => `
+  <div class="platform-card" data-media="${mediaOf(p).join(" ")}" style="animation-delay:${Math.min(i * 18, 360)}ms">
+    <div class="platform-icon" style="background:${p.color}"><img src="/assets/icons/${p.id}.svg" alt="${p.name} icon" loading="lazy" decoding="async" width="25" height="25"></div>
     <h3>${p.name}</h3><p>${p.note}</p>
   </div>`).join("");
+
+/* Popular platform chips under the paste box — tap to focus the input */
+const POPULAR = ["tiktok", "instagram", "facebook", "youtube", "x", "pinterest", "reddit", "douyin", "threads", "soundcloud"];
+$("chip-row").innerHTML = POPULAR.map((id) => {
+  const p = PLATFORMS.find((x) => x.id === id);
+  return `<button type="button" class="chip" data-platform="${p.id}"><span class="chip-icon" style="background:${p.color}"><img src="/assets/icons/${p.id}.svg" alt=""></span>${p.name}</button>`;
+}).join("");
+$("chip-row").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  const p = PLATFORMS.find((x) => x.id === chip.dataset.platform);
+  input.placeholder = `Paste your ${p.name} link here…`;
+  hint.hidden = false;
+  hint.innerHTML = `<b>${p.name}</b> — ${p.note}. Paste the link and tap Download.`;
+  input.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* Light / dark theme (iOS style) */
+$("theme-btn")?.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("clipdrop-theme", next);
+});
+
+/* Platform search + media filter */
+let activeFilter = "all";
+function applyPlatformFilter() {
+  const q = $("platform-search").value.trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll(".platform-card").forEach((card) => {
+    const show = card.textContent.toLowerCase().includes(q)
+      && (activeFilter === "all" || card.dataset.media.split(" ").includes(activeFilter));
+    card.style.display = show ? "" : "none";
+    if (show) visible++;
+  });
+  $("platform-empty").hidden = visible > 0;
+}
+$("platform-search")?.addEventListener("input", applyPlatformFilter);
+document.querySelectorAll(".fpill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".fpill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    applyPlatformFilter();
+  });
+});

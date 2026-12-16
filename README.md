@@ -1,7 +1,7 @@
 # ClipDrop — All-in-One Social Media Downloader (Vercel-ready)
 
 Paste a link → download the **video (MP4, no watermark), images (full size),
-or audio (MP3)**. Real brand icons for all 32 platforms, format picker,
+or audio (MP3)**. Real brand icons for all 40 platforms, format picker,
 mobile-friendly dark UI — plus a **public developer API** so other people can
 build on your platform.
 
@@ -68,7 +68,7 @@ Full docs live on your site at **`/docs.html`**. Summary:
 |---|---|
 | `POST /api/v1/download` `{url, format?, quality?}` | Link → JSON download URLs (video/images/MP3) |
 | `GET /api/v1/download?url=…&format=audio` | Same, via query string |
-| `GET /api/v1/platforms` | All 32 platforms + media types |
+| `GET /api/v1/platforms` | All 40 platforms + media types |
 | `GET /api/v1/health` | Status + which providers are connected |
 
 - CORS is enabled — browser apps, bots and servers can all call it.
@@ -80,16 +80,16 @@ Full docs live on your site at **`/docs.html`**. Summary:
 ## Project structure
 
 ```
-index.html          Downloader page (format pills, 32 platforms, API section)
+index.html          Downloader page (format pills, 40 platforms, API section)
 docs.html           Public API documentation page
 styles.css          ClipDrop violet/blue dark theme, mobile responsive
-app.js              Paste/detect/fetch UI, image slideshow grid, history
+app.js              Paste/detect/fetch UI, image slideshow grid (no history/recent links)
 lib/downloader.js   Core engine: TikTok (video/images/MP3), Cobalt, direct files
 api/download.js     Website endpoint
 api/v1/download.js  Public developer API (CORS + optional API keys)
 api/v1/platforms.js Public API: supported platforms
 api/v1/health.js    Public API: status
-assets/             ClipDrop logo + 20 official platform icons (SVG)
+assets/             ClipDrop logo + 40 official platform icons (SVG)
 vercel.json         Vercel config (clean URLs, function timeout, asset cache)
 .env.example        Environment variables reference
 ```

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
 <title>ClipDrop API — Developer Documentation</title>
-<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 40 social platforms with one JSON endpoint.">
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 1,200+ sites with one JSON endpoint.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
 <link rel="stylesheet" href="/styles.css">
 <script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -96,13 +96,21 @@ if data["ok"]:
 
   <h2>Other endpoints</h2>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/platforms</code></div>
-  <p>Every supported platform, its domains, and which media types it can return (video / images / audio).</p>
+  <p>The 40 featured platforms with domains and media types, plus total_supported_sites (1,204) and a link to the full site list at /assets/sites.json.</p>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/health</code></div>
-  <p>Service status and which providers are connected (TikTok, direct files, Cobalt platforms).</p>
+  <p>Service status and which providers are connected (TikTok, direct files, Cobalt featured platforms, universal 1,200+ site engine).</p>
 
   <h2>Supported platforms</h2>
-  <p>TikTok (video, images, MP3 — works immediately) · Instagram · Facebook · YouTube · X / Twitter · Pinterest · Reddit · Snapchat · Threads · LinkedIn · Twitch Clips · Vimeo · Dailymotion · SoundCloud · Tumblr · Bluesky · Bilibili · VK · Loom · OK.ru · Xiaohongshu · Rumble · Kick · Imgur · Spotify · Telegram · Weibo · Niconico · Bandcamp · Giphy · Odysee · Kuaishou/Kwai · direct media file links. The newest additions are beta and depend on upstream (Cobalt) support.</p>
-  <p>Platforms other than TikTok run through the site owner's Cobalt instance. If you are the owner and they return <code>provider_not_configured</code>, connect Cobalt first — steps are in the project README.</p>
+  <p>40 featured platforms (TikTok works immediately) plus a universal engine covering <strong>1,204 sites</strong> in total. The full searchable list is at <code>/assets/sites.json</code>. Unknown domains are still attempted through the universal engine's generic extractor.</p>
+  <p>Provider chain, in order: TikTok native → direct files → Cobalt (featured platforms) → universal yt-dlp + gallery-dl engine (1,200+ sites), with automatic fallback between the last two. If you are the owner and requests return <code>provider_not_configured</code>, connect the engines first — steps are in the project README and <code>ytdlp-service/README.md</code>.</p>
+  <h3>Engine analysis (for owners)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Engine</th><th>Covers</th><th>Strength</th><th>Limit</th></tr>
+    <tr><td>TikWM (built in)</td><td>TikTok</td><td>HD no-watermark, slideshows, MP3, zero setup</td><td>TikTok only; third-party uptime</td></tr>
+    <tr><td>Cobalt (self-hosted)</td><td>~20 featured platforms</td><td>Clean single-file downloads, picker carousels</td><td>Small platform list</td></tr>
+    <tr><td>yt-dlp (included service)</td><td>1,204 sites</td><td>The long tail: news, sports, education, broadcasters</td><td>Needs its own host; sites break between updates</td></tr>
+    <tr><td>gallery-dl (same service)</td><td>Image galleries</td><td>Full-size carousels yt-dlp misses</td><td>Images only</td></tr>
+  </table></div>
 
   <h2>API keys (for site owners)</h2>
   <p>The API is open by default. To require keys, set <code>CLIPDROP_API_KEYS</code> in Vercel Environment Variables to a comma-separated list of keys you invent, then redeploy. Callers then send their key as a header:</p>

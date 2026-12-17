@@ -279,3 +279,28 @@ document.querySelectorAll(".fpill").forEach((btn) => {
     applyPlatformFilter();
   });
 });
+
+/* 1,204-site index — loaded lazily on first focus so the page stays fast */
+let siteIndex = null;
+async function loadSiteIndex() {
+  if (siteIndex) return siteIndex;
+  try {
+    const res = await fetch("/assets/sites.json");
+    const data = await res.json();
+    siteIndex = data.sites || [];
+  } catch { siteIndex = []; }
+  return siteIndex;
+}
+$("site-search")?.addEventListener("focus", loadSiteIndex, { once: true });
+$("site-search")?.addEventListener("input", async (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  const box = $("site-results"), count = $("site-count");
+  if (!q) { box.hidden = true; box.innerHTML = ""; count.textContent = "1,204 sites supported by the universal engine"; return; }
+  const sites = await loadSiteIndex();
+  const hits = sites.filter((name) => name.toLowerCase().includes(q));
+  box.innerHTML = hits.slice(0, 80).map((name) => `<span>${escapeHtml(name)}</span>`).join("");
+  box.hidden = hits.length === 0;
+  count.textContent = hits.length
+    ? `${hits.length} matching site${hits.length === 1 ? "" : "s"}${hits.length > 80 ? " (showing first 80)" : ""} — paste a public link from any of them above`
+    : "No match in the list — paste the link anyway, the generic extractor may still read it";
+});

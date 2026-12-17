@@ -1,7 +1,7 @@
 # ClipDrop — All-in-One Social Media Downloader (Vercel-ready)
 
 Paste a link → download the **video (MP4, no watermark), images (full size),
-or audio (MP3)**. Real brand icons for all 40 platforms, format picker,
+or audio (MP3)**. Real brand icons for 40 featured platforms, 1,204 supported sites in total, format picker,
 mobile-friendly dark UI — plus a **public developer API** so other people can
 build on your platform.
 
@@ -13,8 +13,9 @@ direct media file links.
 **Works immediately after deploy:** TikTok video (no-watermark HD/SD), TikTok
 photo slideshows (every image, full size), TikTok MP3 audio, and direct
 MP4/WebM/MP3/JPG links you have rights to.
-**One extra step:** the other platforms run through a Cobalt instance you
-control (free, open source) — see step 3 below.
+**Two extra steps:** featured platforms run through a Cobalt instance you
+control, and the other 1,164 sites through the included universal engine
+(`ytdlp-service/`, yt-dlp + gallery-dl) — see step 3 below.
 
 > Download only content you own or have permission to save. ClipDrop does not
 > provide pirated movies and does not bypass DRM or paywalls.
@@ -57,7 +58,17 @@ These need a backend fetcher. ClipDrop uses
 3. **Deployments → ⋯ → Redeploy** so the variables take effect.
 4. Test with a public Instagram reel / Facebook reel / YouTube Short link.
 
-Until step 3 is done, those platforms show a clear “not connected yet”
+### 3b. Turn on the other 1,164 sites (1,200+ total)
+
+Deploy the included `ytdlp-service/` folder (Docker; Render/Railway/Fly/
+Oracle free tiers all work — full steps in `ytdlp-service/README.md`), then
+in Vercel Environment Variables add `YTDLP_API_URL` (its HTTPS URL) and
+`YTDLP_API_KEY` (the secret you set on the service), and redeploy.
+Provider chain: TikTok native → direct files → Cobalt → universal engine,
+with automatic fallback. The full 1,204-site list is searchable on the
+homepage and at `/assets/sites.json`.
+
+Until steps 3/3b are done, those platforms show a clear “not connected yet”
 message instead of failing silently. TikTok keeps working either way.
 
 ## 4. Developer API — let others use your platform
@@ -89,7 +100,8 @@ api/download.js     Website endpoint
 api/v1/download.js  Public developer API (CORS + optional API keys)
 api/v1/platforms.js Public API: supported platforms
 api/v1/health.js    Public API: status
-assets/             ClipDrop logo + 40 official platform icons (SVG)
+assets/             ClipDrop logo + 40 platform icons (SVG) + sites.json (1,204 sites)
+ytdlp-service/      Universal engine: yt-dlp + gallery-dl, deploy separately
 vercel.json         Vercel config (clean URLs, function timeout, asset cache)
 .env.example        Environment variables reference
 ```

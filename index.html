@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
-<title>ClipDrop — Social Media Downloader for 40 Platforms | Video, Images, MP3</title>
-<meta name="description" content="Paste any public link and save the video, images or MP3 — TikTok, Instagram, Facebook, YouTube, X and 35 more platforms. No watermark where the source is clean, no sign-up, works on phone and desktop. Developer API included.">
+<title>ClipDrop — Social Media Downloader for 1,200+ Sites | Video, Images, MP3</title>
+<meta name="description" content="Paste any public link and save the video, images or MP3 — TikTok, Instagram, Facebook, YouTube, X and 1,200+ more sites. No watermark where the source is clean, no sign-up, works on phone and desktop. Developer API included.">
 <meta property="og:title" content="ClipDrop — Every social media download. One drop.">
-<meta property="og:description" content="Video, images and MP3 from 40 platforms. Paste a link, preview, save. No sign-up.">
+<meta property="og:description" content="Video, images and MP3 from 1,200+ sites. Paste a link, preview, save. No sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://clipdrop-ten-sage.vercel.app/">
 <meta property="og:image" content="https://clipdrop-ten-sage.vercel.app/assets/clipdrop-logo.png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/styles.css">
 <script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ClipDrop","url":"https://clipdrop-ten-sage.vercel.app/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Download public videos, images and MP3 audio from 40 social media platforms."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ClipDrop","url":"https://clipdrop-ten-sage.vercel.app/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Download public videos, images and MP3 audio from 1,200+ sites."}
 </script>
 </head>
 <body>
@@ -50,9 +50,9 @@
       <span class="orb o7"><img src="/assets/icons/reddit.svg" alt=""></span>
       <span class="orb o8"><img src="/assets/icons/spotify.svg" alt=""></span>
     </div>
-    <p class="badge">40 platforms · Video · Images · MP3 · Free</p>
+    <p class="badge">1,200+ sites · Video · Images · MP3 · Free</p>
     <h1>Saw it in your feed?<br><span class="grad">Drop the link. Keep the file.</span></h1>
-    <p class="sub">Paste a public link from TikTok, Instagram, Facebook, YouTube, X and 35 more — preview it, then save the clean HD video, every full-size image, or the MP3. No sign-up, no app, phone or desktop.</p>
+    <p class="sub">Paste a public link from TikTok, Instagram, Facebook, YouTube, X and 1,200+ more sites — preview it, then save the clean HD video, every full-size image, or the MP3. No sign-up, no app, phone or desktop.</p>
 
     <div class="paste-card">
       <div class="format-pills" role="tablist" aria-label="Download format">
@@ -114,7 +114,7 @@
     <div class="chip-row" id="chip-row" aria-label="Popular platforms"></div>
 
     <div class="stats-strip">
-      <div><strong>40</strong><span>platforms, one box</span></div>
+      <div><strong>1,200+</strong><span>sites, one box</span></div>
       <div><strong>HD</strong><span>best quality the post offers</span></div>
       <div><strong>No sign-up</strong><span>no account, no password</span></div>
       <div><strong>Any device</strong><span>iPhone, Android, PC, Mac</span></div>
@@ -139,7 +139,7 @@
     <div class="platform-tools">
       <div class="platform-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-        <input id="platform-search" type="search" placeholder="Search 40 platforms…" aria-label="Search platforms">
+        <input id="platform-search" type="search" placeholder="Search 40 featured platforms…" aria-label="Search platforms">
       </div>
       <div class="filter-pills" role="tablist" aria-label="Filter platforms by media type">
         <button class="fpill active" data-filter="all">All</button>
@@ -150,7 +150,17 @@
     </div>
     <div class="platform-grid" id="platform-grid"></div>
     <p id="platform-empty" class="section-note" hidden>No platform matches that search.</p>
-    <p class="section-note">TikTok (video, images, MP3) and direct file links work immediately. The rest run through your Cobalt instance — connect it once in Vercel and they turn on. Newest additions are marked Beta and depend on upstream support. Steps are in the README.</p>
+    <div class="site-index">
+      <h3>Plus 1,164 more sites in the universal engine</h3>
+      <p>News, sports, education, broadcasters and social networks — if a public video plays in your browser, paste the link and ClipDrop will try it. Search the full supported list:</p>
+      <div class="platform-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        <input id="site-search" type="search" placeholder="Search 1,204 supported sites… (try: BBC, 9GAG, TED)" aria-label="Search all supported sites">
+      </div>
+      <div id="site-results" class="site-results" hidden></div>
+      <p id="site-count" class="site-count">1,204 sites supported by the universal engine</p>
+    </div>
+    <p class="section-note">TikTok (video, images, MP3) and direct file links work immediately. Featured platforms run through Cobalt and the other 1,164 sites through the included universal engine — connect them once in Vercel and everything turns on. Newest additions are marked Beta and depend on upstream support. Steps are in the README.</p>
   </section>
 
   <section class="section">
@@ -182,7 +192,7 @@
       <article><span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span><h3>Real MP3 audio</h3><p>Pull just the sound from a TikTok, Short or track — perfect for edits, ringtones and offline listening.</p></article>
       <article><span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><h3>iPhone-smooth UI</h3><p>Glass nav, squircle icons, light and dark mode, zero sideways scrolling — designed phone-first, great on desktop too.</p></article>
       <article><span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></span><h3>Developer API</h3><p>One JSON endpoint for your own app, bot or site — CORS enabled, optional API keys, docs included.</p></article>
-      <article><span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg></span><h3>40 platforms &amp; growing</h3><p>From TikTok and Douyin to Xiaohongshu, VK, Bilibili and PeerTube — the long tail other downloaders skip.</p></article>
+      <article><span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3Z"/></svg></span><h3>1,200+ sites &amp; growing</h3><p>40 featured platforms with real icons, plus a universal engine covering 1,204 sites — news, sports, education and broadcasters included.</p></article>
     </div>
   </section>
 
@@ -210,7 +220,7 @@
   -H "Content-Type: application/json" \
   -d '{"url": "https://www.tiktok.com/@user/video/123", "format": "auto"}'</code></pre>
       <div class="api-points">
-        <span>Video · Images · MP3</span><span>40 platforms</span><span>Cached + deduplicated</span><span>CORS enabled</span><span>Optional API keys</span>
+        <span>Video · Images · MP3</span><span>1,200+ sites</span><span>Cached + deduplicated</span><span>CORS enabled</span><span>Optional API keys</span>
       </div>
     </div>
   </section>
@@ -220,7 +230,7 @@
     <h2>Quick answers</h2>
     <details><summary>Is it really no watermark?</summary><p>Yes, where the platform serves a clean version of the file — TikTok HD downloads and photo slideshows here have no watermark, and we never add one of our own. If only a watermarked copy exists, it is labeled clearly.</p></details>
     <details><summary>Can I download TikTok photos and MP3?</summary><p>Yes. Photo slideshow posts return every image at full size, and every TikTok post also offers the audio as MP3. Use the format pills above the paste box to filter.</p></details>
-    <details><summary>Which platforms work right now?</summary><p>TikTok and direct media file links work immediately. The other 39 run through the site owner's Cobalt instance — once it's connected in Vercel they all turn on. The platform cards above show what's what.</p></details>
+    <details><summary>Which platforms work right now?</summary><p>TikTok and direct media file links work immediately. The other featured platforms run through the owner's Cobalt instance, and 1,200+ more sites run through the included universal engine (yt-dlp + gallery-dl). Once those are connected in Vercel, everything turns on.</p></details>
     <details><summary>Can I download movies?</summary><p>Only videos you own or have permission to download — your own uploads, public-domain films, or a direct MP4 link you have rights to. ClipDrop does not provide pirated movies or bypass DRM/paywalls.</p></details>
     <details><summary>Does it work on private posts or stories?</summary><p>No. Only public links work, because the downloader cannot log in as you — and it should never ask for your password. Expired stories are gone for everyone.</p></details>
     <details><summary>Why did Safari open the file instead of saving it?</summary><p>iOS sometimes previews media in a new tab. Tap Share in that tab, then “Save to Files” or “Save Image” — same file, one extra tap.</p></details>

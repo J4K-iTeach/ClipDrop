@@ -263,6 +263,104 @@ def via_instagram_embed(url: str, want_format: str = "auto"):
     raise last or ValueError("Instagram embed failed.")
 
 
+
+def _ig_shortcode_to_id(code: str) -> int:
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    n = 0
+    for ch in code:
+        n = n * 64 + alphabet.index(ch)
+    return n
+
+def _ig_get_json(url: str, headers=None):
+    req = _urlreq.Request(url, headers=headers or {})
+    with _urlreq.urlopen(req, timeout=12) as res:
+        return json.loads(res.read(2_000_000).decode("utf-8", "ignore"))
+
+def _ig_best(candidates):
+    cands = [c for c in (candidates or []) if c.get("url")]
+    return max(cands, key=lambda c: c.get("width") or 0)["url"] if cands else ""
+
+def parse_instagram_api(data: dict, want_format: str = "auto"):
+    items = data.get("items") or []
+    if not items:
+        raise ValueError("Instagram API returned no media item.")
+    item = items[0]
+    parts = item.get("carousel_media") or [item]
+    downloads = []
+    for part in parts:
+        video = _ig_best(part.get("video_versions"))
+        image = _ig_best((part.get("image_versions2") or {}).get("candidates"))
+        if video:
+            downloads.append({"type": "video", "format": "MP4", "label": "Download video",
+                              "quality": "Full size", "url": video})
+            if want_format == "audio":
+                downloads.append({"type": "audio", "format": "MP4", "label": "Download audio only",
+                                  "quality": "Audio", "url": video})
+        if image:
+            downloads.append({"type": "image", "format": "JPG",
+                              "label": f"Download image {sum(1 for d in downloads if d['type']=='image')+1}",
+                              "quality": "Full size", "url": image})
+    if not downloads:
+        raise ValueError("Instagram API item carried no downloadable media.")
+    user = (item.get("user") or {}).get("username", "")
+    caption = ((item.get("caption") or {}).get("text") or "").strip()
+    thumb = next((d["url"] for d in downloads if d["type"] == "image"), "")
+    kind = "images" if all(d["type"] == "image" for d in downloads) else "video"
+    return {"ok": True, "platform": "Instagram", "kind": kind,
+            "title": caption[:120] or "Instagram post", "author": user,
+            "author_username": user, "thumbnail": thumb, "downloads": downloads}
+
+def via_instagram(url: str, want_format: str = "auto"):
+    """Our own Instagram extractor, three public routes, no login:
+    1) media-info API (full carousel/video), 2) embed page, 3) oEmbed thumb."""
+    m = re.search(r"instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)", url)
+    if not m:
+        raise ValueError("Not an Instagram post/reel link.")
+    code = m.group(1)
+    errors = []
+    # 1) Media-info API with the public web app id
+    try:
+        media_id = _ig_shortcode_to_id(code)
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+            "X-IG-App-ID": "936619743392459",
+            "Accept": "application/json",
+        }
+        last = None
+        for host in ("i.instagram.com", "www.instagram.com"):
+            try:
+                data = _ig_get_json(f"https://{host}/api/v1/media/{media_id}/info/", headers)
+                return parse_instagram_api(data, want_format)
+            except Exception as e:
+                last = e
+        raise last or ValueError("media-info API failed")
+    except Exception as e:
+        errors.append(f"api: {e}")
+    # 2) Public embed page
+    try:
+        return via_instagram_embed(url, want_format)
+    except Exception as e:
+        errors.append(f"embed: {e}")
+    # 3) oEmbed thumbnail (single image beats an error)
+    try:
+        data = _ig_get_json(
+            "https://www.instagram.com/api/v1/oembed/?url="
+            + _urlreq.quote(f"https://www.instagram.com/p/{code}/", safe=""))
+        thumb = data.get("thumbnail_url")
+        if thumb:
+            return {"ok": True, "platform": "Instagram", "kind": "images",
+                    "title": data.get("title") or "Instagram post",
+                    "author": data.get("author_name", ""), "author_username": "",
+                    "thumbnail": thumb,
+                    "downloads": [{"type": "image", "format": "JPG",
+                                   "label": "Download image 1", "quality": "Full size",
+                                   "url": thumb}]}
+        raise ValueError("oEmbed carried no thumbnail")
+    except Exception as e:
+        errors.append(f"oembed: {e}")
+    raise ValueError("Instagram blocked every public route (" + "; ".join(errors)[:220] + ")")
+
+
 def handle(payload: dict):
     url = str(payload.get("url") or "").strip()
     want = str(payload.get("format") or "auto").lower()
@@ -279,14 +377,15 @@ def handle(payload: dict):
         order = ["gallery", "ytdlp"] if want == "images" else ["ytdlp", "gallery"]
     for engine in order:
         try:
-            result = (via_instagram_embed(url, want) if engine == "instagram"
+            result = (via_instagram(url, want) if engine == "instagram"
                       else via_gallery_dl(url) if engine == "gallery"
                       else via_ytdlp(url, want, quality))
             return 200, result
         except Exception as e:  # try the other engine before giving up
             errors.append(str(e)[:300])
     return 502, {"ok": False, "code": "download_failed",
-                 "message": "Could not fetch that link. Make sure the post is public and the link points to one post, not a profile or search page."}
+                 "message": "Could not fetch that link. Make sure the post is public and the link points to one post, not a profile or search page.",
+                 "details": errors[:4]}
 
 class handler(BaseHTTPRequestHandler):
     def _send(self, status, obj):
@@ -303,7 +402,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.2.1",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.3.0",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

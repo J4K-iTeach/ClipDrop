@@ -293,8 +293,8 @@ def parse_instagram_api(data: dict, want_format: str = "auto"):
         if video:
             downloads.append({"type": "video", "format": "MP4", "label": "Download video",
                               "quality": "Full size", "url": video})
-            if want_format == "audio":
-                downloads.append({"type": "audio", "format": "MP4", "label": "Download audio only",
+            if want_format in ("audio", "auto"):
+                downloads.append({"type": "audio", "format": "MP4", "label": "Download MP3 song",
                                   "quality": "Audio", "url": video})
         if image:
             downloads.append({"type": "image", "format": "JPG",
@@ -307,7 +307,7 @@ def parse_instagram_api(data: dict, want_format: str = "auto"):
     thumb = next((d["url"] for d in downloads if d["type"] == "image"), "")
     kind = "images" if all(d["type"] == "image" for d in downloads) else "video"
     return {"ok": True, "platform": "Instagram", "kind": kind,
-            "title": caption[:120] or "Instagram post", "author": user,
+            "title": caption[:120] or "Instagram post", "caption": caption, "author": user,
             "author_username": user, "thumbnail": thumb, "downloads": downloads}
 
 def via_instagram(url: str, want_format: str = "auto"):
@@ -402,7 +402,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.3.0",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.0.0",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

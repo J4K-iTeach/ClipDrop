@@ -46,25 +46,6 @@
     <p class="sub">Paste a public link, preview it, then save the HD video, full-size images, or MP3. No sign-up, no app.</p>
 
     <div class="paste-card">
-      <div class="format-pills" role="tablist" aria-label="Download format">
-        <button class="pill active" data-format="auto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
-          Everything
-        </button>
-        <button class="pill" data-format="video">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
-          Videos
-        </button>
-        <button class="pill" data-format="images">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>
-          Images
-        </button>
-        <button class="pill" data-format="audio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
-          MP3
-        </button>
-      </div>
-
       <form id="dl-form" class="dl-box" autocomplete="off">
         <div class="input-row">
           <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -94,8 +75,11 @@
             <p id="result-author" class="result-author"></p>
           </div>
         </div>
-        <div id="result-preview" class="result-preview" hidden></div>
-        <div id="result-images" class="result-images" hidden></div>
+        <div id="result-viewer" class="result-viewer" hidden></div>
+        <div id="result-caption" class="result-caption" hidden>
+          <p id="caption-text"></p>
+          <button type="button" id="copy-caption" class="copy-caption">Copy caption</button>
+        </div>
         <div id="result-downloads" class="result-downloads"></div>
         <p id="result-speed" class="result-speed" hidden></p>
         <p class="result-note">If it opens in a new tab instead of saving, long-press the button and choose “Save link as”. On iPhone: Share → Save to Files.</p>

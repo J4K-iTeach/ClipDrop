@@ -899,3 +899,23 @@ html[data-theme="light"] .theme-knob{color:#6d28d9;background:transparent}
 .docs .table-wrap::-webkit-scrollbar-thumb,.docs pre::-webkit-scrollbar-thumb,.api-card pre::-webkit-scrollbar-thumb{
   background:rgba(124,58,237,.45);border-radius:999px}
 @media(max-width:640px){.docs table{min-width:520px}}
+
+/* v18: compact paste container + result viewer (scoped) */
+.paste-card{max-width:640px;padding:12px;border-radius:20px}
+.result-viewer{position:relative;margin-top:12px}
+.viewer-stage{border-radius:16px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;max-height:460px}
+.viewer-stage img{width:100%;max-height:460px;object-fit:contain;display:block}
+.viewer-stage video{width:100%;max-height:460px;display:block;background:#000}
+.viewer-counter{position:absolute;top:10px;left:10px;background:rgba(17,24,39,.82);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
+.viewer-nav{position:absolute;top:38%;width:38px;height:38px;border:0;border-radius:50%;background:rgba(17,24,39,.55);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.viewer-nav.prev{left:8px}.viewer-nav.next{right:8px}
+.viewer-strip{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.viewer-strip button{flex:0 0 54px;width:54px;height:54px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--surface-2);cursor:pointer}
+.viewer-strip button.active{border-color:#7c3aed}
+.viewer-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip-video{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--text)}
+.strip-video svg{width:22px;height:22px}
+.result-caption{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-2)}
+.result-caption p{flex:1;margin:0;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.copy-caption{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+button.dl-btn{border:0;cursor:pointer;font:inherit}

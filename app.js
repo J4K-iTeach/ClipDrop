@@ -104,15 +104,6 @@ const PLATFORMS = [
 const $ = (id) => document.getElementById(id);
 const form = $("dl-form"), input = $("url-input"), fetchBtn = $("fetch-btn");
 const hint = $("platform-hint"), errorBox = $("error-box"), result = $("result");
-let selectedFormat = "auto";
-
-document.querySelectorAll(".pill").forEach((pill) => {
-  pill.addEventListener("click", () => {
-    document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
-    pill.classList.add("active");
-    selectedFormat = pill.dataset.format;
-  });
-});
 
 function extractUrl(raw) {
   const text = String(raw || "").trim();
@@ -190,7 +181,7 @@ form.addEventListener("submit", async (e) => {
     const res = await fetch("/api/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, format: selectedFormat }),
+      body: JSON.stringify({ url, format: "auto" }),
       signal: ctrl.signal,
     });
     const data = await res.json().catch(() => ({}));
@@ -226,50 +217,103 @@ function renderResult(data) {
   const thumb = $("result-thumb");
   if (data.thumbnail) { thumb.src = data.thumbnail; thumb.hidden = false; } else thumb.hidden = true;
 
-  // Preview before save: play the best video/audio right here.
-  const preview = $("result-preview");
-  preview.innerHTML = "";
-  const pv = data.downloads.find((d) => d.type === "video") || data.downloads.find((d) => d.type === "audio");
-  if (pv && pv.type === "video") {
-    const v = document.createElement("video");
-    v.controls = true; v.playsInline = true; v.preload = "metadata";
-    if (data.thumbnail) v.poster = data.thumbnail;
-    v.src = pv.url;
-    preview.appendChild(v);
-    preview.hidden = false;
-  } else if (pv && pv.type === "audio") {
-    const a = document.createElement("audio");
-    a.controls = true; a.preload = "metadata"; a.src = pv.url;
-    preview.appendChild(a);
-    preview.hidden = false;
-  } else preview.hidden = true;
-
-  // Image slideshow preview grid — tap any image to open/download it.
-  const images = data.downloads.filter((d) => d.type === "image");
-  const grid = $("result-images");
-  grid.innerHTML = "";
-  grid.hidden = images.length < 2;
-  if (images.length >= 2) {
-    images.forEach((d, i) => {
-      const a = document.createElement("a");
-      a.href = d.url; a.target = "_blank"; a.rel = "noopener";
-      a.title = `Image ${i + 1} — tap to download`;
-      a.innerHTML = `<img src="${escapeHtml(d.thumbnail || d.url)}" alt="Image ${i + 1}" loading="lazy" decoding="async"><span>${i + 1}</span>`;
-      grid.appendChild(a);
-    });
-  }
-
+  // One viewer for everything: photos, videos, or mixed. No format tabs —
+  // paste once and every file shows: this item, all items, and the MP3.
+  const media = data.downloads.filter((d) => d.type === "image" || d.type === "video");
+  const audio = data.downloads.find((d) => d.type === "audio")
+    || data.downloads.find((d) => d.type === "video");
+  const viewer = $("result-viewer");
   const box = $("result-downloads");
-  box.innerHTML = "";
-  data.downloads.forEach((d, i) => {
+  viewer.innerHTML = ""; box.innerHTML = "";
+  let idx = 0;
+  const stage = document.createElement("div"); stage.className = "viewer-stage";
+  const counter = document.createElement("span"); counter.className = "viewer-counter";
+  const prev = document.createElement("button"); prev.className = "viewer-nav prev"; prev.textContent = "\u2039"; prev.setAttribute("aria-label", "Previous");
+  const next = document.createElement("button"); next.className = "viewer-nav next"; next.textContent = "\u203a"; next.setAttribute("aria-label", "Next");
+  const strip = document.createElement("div"); strip.className = "viewer-strip";
+  viewer.append(stage, counter, prev, next, strip);
+  viewer.hidden = !media.length;
+
+  const dlBtn = (label, href, primary) => {
     const a = document.createElement("a");
-    a.href = d.url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.className = "dl-btn" + (i > 0 ? " secondary" : "");
-    a.innerHTML = `${TYPE_ICONS[d.type] || TYPE_ICONS.video}<span>${escapeHtml(d.label)}</span>${d.quality ? `<small>${escapeHtml(d.quality)}</small>` : ""}`;
-    box.appendChild(a);
-  });
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+    a.className = "dl-btn" + (primary ? "" : " secondary");
+    a.innerHTML = `<span>${escapeHtml(label)}</span>`;
+    return a;
+  };
+  function renderButtons() {
+    box.innerHTML = "";
+    const cur = media[idx];
+    if (cur) box.appendChild(dlBtn(
+      media.length > 1 ? `Download this ${cur.type === "video" ? "video" : "photo"}` : (cur.label || "Download"),
+      cur.url, true));
+    if (media.length > 1) {
+      const all = document.createElement("button");
+      all.type = "button"; all.className = "dl-btn secondary";
+      all.innerHTML = `<span>Download all (${media.length})</span>`;
+      all.addEventListener("click", () => {
+        media.forEach((d, i) => setTimeout(() => {
+          const a = document.createElement("a");
+          a.href = d.url; a.target = "_blank"; a.rel = "noopener";
+          document.body.appendChild(a); a.click(); a.remove();
+        }, i * 700));
+      });
+      box.appendChild(all);
+    }
+    if (audio) box.appendChild(dlBtn("Download MP3 song", audio.url, false));
+    // Extra quality/format options the engine returned, beyond the viewer set
+    data.downloads.filter((d) => !media.includes(d) && d !== audio)
+      .forEach((d) => box.appendChild(dlBtn(d.label || "Download", d.url, false)));
+  }
+  function show(i) {
+    if (!media.length) return;
+    idx = (i + media.length) % media.length;
+    const cur = media[idx];
+    stage.innerHTML = "";
+    if (cur.type === "video") {
+      const v = document.createElement("video");
+      v.controls = true; v.playsInline = true; v.preload = "metadata";
+      if (data.thumbnail) v.poster = data.thumbnail;
+      v.src = cur.url; stage.appendChild(v);
+    } else {
+      const img = document.createElement("img");
+      img.src = cur.url; img.alt = `Photo ${idx + 1}`; img.decoding = "async";
+      stage.appendChild(img);
+    }
+    counter.textContent = media.length > 1 ? `${idx + 1} / ${media.length}` : "";
+    counter.hidden = media.length < 2;
+    prev.hidden = next.hidden = media.length < 2;
+    strip.querySelectorAll("button").forEach((b, j) => b.classList.toggle("active", j === idx));
+    renderButtons();
+  }
+  prev.addEventListener("click", () => show(idx - 1));
+  next.addEventListener("click", () => show(idx + 1));
+  if (media.length > 1) {
+    media.forEach((d, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("aria-label", `Open item ${i + 1}`);
+      b.innerHTML = d.type === "video"
+        ? `<span class="strip-video">${TYPE_ICONS.video}</span>`
+        : `<img src="${escapeHtml(d.thumbnail || d.url)}" alt="" loading="lazy" decoding="async">`;
+      b.addEventListener("click", () => show(i));
+      strip.appendChild(b);
+    });
+  } else strip.hidden = true;
+  show(0);
+
+  // Caption with Copy button
+  const captionText = (data.caption || "").trim();
+  $("result-caption").hidden = !captionText;
+  if (captionText) {
+    $("caption-text").textContent = captionText;
+    const copyBtn = $("copy-caption");
+    copyBtn.textContent = "Copy caption";
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(captionText); copyBtn.textContent = "Copied"; }
+      catch { copyBtn.textContent = "Long-press to copy"; }
+      setTimeout(() => { copyBtn.textContent = "Copy caption"; }, 1800);
+    };
+  }
   const speed = $("result-speed");
   if (typeof data.response_time_ms === "number") {
     const secs = (data.response_time_ms / 1000).toFixed(data.response_time_ms < 1000 ? 2 : 1);

@@ -246,8 +246,9 @@ function renderResult(data) {
   $("result-platform").innerHTML =
     (plat ? `<img src="/assets/icons/${plat.id}.svg" alt="">` : "") + (data.platform || "Media");
   $("result-title").textContent = data.title || "Your download is ready";
+  const uname = data.author_username && !/^\d+$/.test(data.author_username) ? data.author_username : "";
   $("result-author").textContent = data.author
-    ? `by ${data.author}${data.author_username ? " (@" + data.author_username + ")" : ""}` : "";
+    ? `by ${data.author}${uname && uname !== data.author ? " (@" + uname + ")" : ""}` : "";
   const thumb = $("result-thumb");
   if (data.thumbnail) { thumb.src = data.thumbnail; thumb.hidden = false; } else thumb.hidden = true;
 
@@ -321,26 +322,10 @@ function renderResult(data) {
       const v = document.createElement("video");
       v.controls = true; v.playsInline = true; v.preload = "metadata";
       if (data.thumbnail) v.poster = data.thumbnail;
-      v.src = cur.url; stage.appendChild(v);
-      // Some reels arrive as silent video + separate song track: play both
-      // together so the preview always has sound.
-      const syncAudio = audio && audio.url !== cur.url ? new Audio(audio.url) : null;
-      if (syncAudio) {
-        syncAudio.preload = "auto"; syncAudio.load();
-        let driftTimer = null;
-        const align = () => {
-          if (Math.abs(syncAudio.currentTime - v.currentTime) > 0.18)
-            syncAudio.currentTime = v.currentTime;
-        };
-        v.addEventListener("play", () => {
-          syncAudio.currentTime = v.currentTime;
-          syncAudio.play().catch(() => {});
-          driftTimer = setInterval(align, 400);
-        });
-        v.addEventListener("pause", () => { syncAudio.pause(); clearInterval(driftTimer); });
-        v.addEventListener("seeked", align);
-        v.addEventListener("ended", () => { syncAudio.pause(); clearInterval(driftTimer); });
-      }
+      v.src = audio && audio.url !== cur.url
+        ? `/api/mux?v=${encodeURIComponent(cur.url)}&a=${encodeURIComponent(audio.url)}`
+        : cur.url;
+      stage.appendChild(v);
     } else {
       const img = document.createElement("img");
       img.src = cur.url; img.alt = `Photo ${idx + 1}`; img.decoding = "async";

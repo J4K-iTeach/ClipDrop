@@ -391,11 +391,18 @@ def parse_instagram_og(page: str, want_format: str = "auto"):
     image, video, desc = og("image"), og("video"), og("description")
     if not image and not video:
         raise ValueError("crawler page carried no og media")
-    caption = desc
-    m = re.search(r':\s*["\x01](.+)["\x01]\s*$', desc, re.S)
-    if m: caption = m.group(1).strip()
+    caption = desc.strip()
+    m = re.search(r'likes?,\s*[\d,]+ comments?\s*-\s*([A-Za-z0-9._]+)\s+on\s+[^:]+:\s*["\u201c\x01]?(.*)', desc, re.S)
     user = ""
-    m = re.search(r'instagram\.com/([A-Za-z0-9._]+)/?["\\]', page)
+    if m:
+        user = m.group(1)
+        caption = m.group(2).strip().strip('"\u201d\x01').strip()
+    else:
+        m = re.search(r':\s*["\u201c\x01](.+?)["\u201d\x01]\s*$', desc, re.S)
+        if m: caption = m.group(1).strip()
+    if not user:
+        m = re.search(r'instagram\.com/([A-Za-z0-9._]+)/?["\\]', page)
+        if m and m.group(1) not in ("p", "reel", "reels", "tv", "explore"): user = m.group(1)
     downloads = []
     if video:
         downloads.append({"type": "video", "format": "MP4", "label": "Download video",
@@ -560,7 +567,7 @@ class Handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.5.0",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.6.1",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

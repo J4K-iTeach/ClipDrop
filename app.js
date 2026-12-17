@@ -266,7 +266,15 @@ function renderResult(data) {
   const prev = document.createElement("button"); prev.className = "viewer-nav prev"; prev.textContent = "\u2039"; prev.setAttribute("aria-label", "Previous");
   const next = document.createElement("button"); next.className = "viewer-nav next"; next.textContent = "\u203a"; next.setAttribute("aria-label", "Next");
   const strip = document.createElement("div"); strip.className = "viewer-strip";
-  viewer.append(stage, counter, prev, next, strip);
+  const audioBar = document.createElement("div"); audioBar.className = "viewer-audio";
+  viewer.append(stage, counter, prev, next, audioBar, strip);
+  // Image post with a song: playable right in the viewer, like a reel.
+  if (audio && media.some((d) => d.type === "image") && !media.some((d) => d.type === "video")) {
+    const a = document.createElement("audio");
+    a.controls = true; a.preload = "metadata"; a.src = audio.url;
+    const label = document.createElement("span"); label.textContent = "Song";
+    audioBar.append(label, a);
+  } else audioBar.hidden = true;
   viewer.hidden = !media.length;
 
   const dlBtn = (label, href, primary) => {
@@ -310,6 +318,16 @@ function renderResult(data) {
       v.controls = true; v.playsInline = true; v.preload = "metadata";
       if (data.thumbnail) v.poster = data.thumbnail;
       v.src = cur.url; stage.appendChild(v);
+      // Some reels arrive as silent video + separate song track: play both
+      // together so the preview always has sound.
+      const syncAudio = audio && audio.url !== cur.url ? new Audio(audio.url) : null;
+      if (syncAudio) {
+        syncAudio.preload = "metadata";
+        v.addEventListener("play", () => { syncAudio.currentTime = v.currentTime; syncAudio.play().catch(() => {}); });
+        v.addEventListener("pause", () => syncAudio.pause());
+        v.addEventListener("seeked", () => { syncAudio.currentTime = v.currentTime; });
+        v.addEventListener("ended", () => syncAudio.pause());
+      }
     } else {
       const img = document.createElement("img");
       img.src = cur.url; img.alt = `Photo ${idx + 1}`; img.decoding = "async";

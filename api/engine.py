@@ -119,7 +119,7 @@ def via_ytdlp(url: str, want_format: str, quality: str):
         downloads.append({"type": "image", "format": "JPG",
                           "label": "Download cover image", "quality": "Full size",
                           "url": info["thumbnail"]})
-    if want_format == "auto" and downloads and info.get("thumbnail"):
+    if want_format == "auto" and downloads and info.get("thumbnail") and not any(d["type"] == "video" for d in downloads):
         downloads.append({"type": "image", "format": "JPG",
                           "label": "Download cover image", "quality": "Full size",
                           "url": info["thumbnail"]})
@@ -283,6 +283,8 @@ def _ig_best(candidates):
 
 def _ig_find_music(obj):
     if isinstance(obj, dict):
+        obj = {k: v for k, v in obj.items()
+               if k not in ("video_versions", "video_dash_manifest", "dash_info")}
         for k in ("progressive_download_url", "fast_start_progressive_download_url"):
             if isinstance(obj.get(k), str) and obj[k].startswith("http"):
                 return obj[k]
@@ -311,11 +313,11 @@ def parse_instagram_api(data: dict, want_format: str = "auto"):
             if want_format in ("audio", "auto"):
                 downloads.append({"type": "audio", "format": "MP4", "label": "Download MP3 song",
                                   "quality": "Audio", "url": video})
-        if image:
+        if image and not video:
             downloads.append({"type": "image", "format": "JPG",
                               "label": f"Download image {sum(1 for d in downloads if d['type']=='image')+1}",
                               "quality": "Full size", "url": image})
-    music = _ig_find_music(item.get("clips_metadata") or item.get("music_metadata") or {})
+    music = _ig_find_music(item)
     if music and not any(d["type"] == "audio" for d in downloads):
         downloads.append({"type": "audio", "format": "MP3", "label": "Download MP3 song",
                           "quality": "Audio", "url": music})
@@ -324,10 +326,60 @@ def parse_instagram_api(data: dict, want_format: str = "auto"):
     user = (item.get("user") or {}).get("username", "")
     caption = ((item.get("caption") or {}).get("text") or "").strip()
     thumb = next((d["url"] for d in downloads if d["type"] == "image"), "")
+    if not thumb:
+        for part in parts:
+            thumb = _ig_best((part.get("image_versions2") or {}).get("candidates"))
+            if thumb: break
     kind = "images" if all(d["type"] == "image" for d in downloads) else "video"
     return {"ok": True, "platform": "Instagram", "kind": kind,
             "title": caption[:120] or "Instagram post", "caption": caption, "author": user,
             "author_username": user, "thumbnail": thumb, "downloads": downloads}
+
+
+def parse_instagram_graphql(data: dict, want_format: str = "auto"):
+    """Parse GraphQL / ?__a=1 payloads: walk the tree for media nodes."""
+    downloads, seen = [], set()
+    caption, user = "", ""
+    def add(kind, url):
+        if url and (kind, url.split("?")[0]) not in seen:
+            seen.add((kind, url.split("?")[0]))
+            label = "Download video" if kind == "video" else f"Download image {sum(1 for d in downloads if d['type']=='image')+1}"
+            downloads.append({"type": kind, "format": "MP4" if kind == "video" else "JPG",
+                              "label": label, "quality": "Full size", "url": url})
+            if kind == "video" and want_format in ("auto", "audio"):
+                downloads.append({"type": "audio", "format": "MP4", "label": "Download MP3 song",
+                                  "quality": "Audio", "url": url})
+    def walk(obj):
+        nonlocal caption, user
+        if isinstance(obj, dict):
+            if obj.get("is_video") and obj.get("video_url"):
+                add("video", obj["video_url"])
+            elif obj.get("display_url") and not obj.get("is_video"):
+                add("image", obj["display_url"])
+            cap = obj.get("edge_media_to_caption") or {}
+            edges = cap.get("edges") if isinstance(cap, dict) else None
+            if edges and not caption:
+                caption = ((edges[0].get("node") or {}).get("text") or "").strip()
+            owner = obj.get("owner") or {}
+            if isinstance(owner, dict) and owner.get("username") and not user:
+                user = owner["username"]
+            for v in obj.values(): walk(v)
+        elif isinstance(obj, list):
+            for v in obj: walk(v)
+    walk(data)
+    music = _ig_find_music(data)
+    if music and not any(d["type"] == "audio" for d in downloads):
+        downloads.append({"type": "audio", "format": "MP3", "label": "Download MP3 song",
+                          "quality": "Audio", "url": music})
+    if not downloads:
+        raise ValueError("GraphQL payload carried no media.")
+    thumb = next((d["url"] for d in downloads if d["type"] == "image"), "")
+    return {"ok": True, "platform": "Instagram",
+            "kind": "images" if all(d["type"] == "image" for d in downloads if d["type"] != "audio") else "video",
+            "title": caption[:120] or "Instagram post", "caption": caption,
+            "author": user, "author_username": user, "thumbnail": thumb,
+            "downloads": downloads}
+
 
 def via_instagram(url: str, want_format: str = "auto"):
     """Our own Instagram extractor, three public routes, no login:
@@ -360,6 +412,23 @@ def via_instagram(url: str, want_format: str = "auto"):
         raise last or ValueError("media-info API failed")
     except Exception as e:
         errors.append(f"api: {e}")
+    # 1b) GraphQL + ?__a=1 JSON routes (image posts the API 401s on)
+    gql_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "X-IG-App-ID": "936619743392459", "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    variables = _urlreq.quote(json.dumps({"shortcode": code, "fetch_tagged_user_count": None,
+        "hoisted_comment_id": None, "hoisted_reply_id": None}), safe="")
+    for gql_url in (
+        f"https://www.instagram.com/graphql/query/?doc_id=8845758582119845&variables={variables}",
+        f"https://www.instagram.com/p/{code}/?__a=1&__d=dis",
+        f"https://www.instagram.com/reel/{code}/?__a=1&__d=dis",
+    ):
+        try:
+            return _accept(parse_instagram_graphql(_ig_get_json(gql_url, gql_headers), want_format))
+        except Exception as e:
+            errors.append(f"graphql: {e}")
     # 2) Public embed page
     try:
         return _accept(via_instagram_embed(url, want_format))
@@ -429,7 +498,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.2.1",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.4.1",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

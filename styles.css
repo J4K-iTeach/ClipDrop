@@ -630,3 +630,53 @@ html[data-theme="dark"] .theme-btn{background:linear-gradient(120deg,#6d28d9,#0a
 html[data-theme="dark"] .theme-knob{transform:translateX(24px);background:#171233;color:#facc15}
 html[data-theme="light"] .theme-btn{background:linear-gradient(120deg,#c4b5fd,#93c5fd)}
 html[data-theme="light"] .theme-knob{transform:translateX(0);background:#ffffff;color:#6d28d9}
+
+/* v12.1.1 audit fix: device in dark mode + user toggles to light.
+   The prefers-color-scheme:dark blocks above otherwise keep the paste
+   input near-black (dark typed text on it), wash out the header brand,
+   and leave docs code pale violet on white. */
+html[data-theme="light"] .input-row{background:#f7f6fc}
+html[data-theme="light"] .brand em{color:#6d28d9}
+html[data-theme="light"] .docs td code,html[data-theme="light"] .docs p code,html[data-theme="light"] .docs li code{color:#6d28d9}
+
+/* v12.2: live QA fixes — stronger theme, opaque header, colored footer
+   container, equal cards, aligned hero, small design accents. */
+.nav{background:#ffffff;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-color-scheme:dark){.nav{background:#100d28}}
+html[data-theme="dark"] .nav{background:#100d28}
+html[data-theme="light"] .nav{background:#ffffff}
+body::before{height:980px;background:
+  radial-gradient(620px 480px at 4% 0%,rgba(167,139,250,.55),transparent 65%),
+  radial-gradient(680px 520px at 98% 2%,rgba(56,189,248,.48),transparent 65%),
+  linear-gradient(180deg,#e6e0ff,#f8f8fa 80%)}
+@media(prefers-color-scheme:dark){body::before{background:
+  radial-gradient(620px 480px at 4% 0%,rgba(124,58,237,.55),transparent 65%),
+  radial-gradient(680px 520px at 98% 2%,rgba(10,132,255,.45),transparent 65%),
+  linear-gradient(180deg,#1d1547,#0d0b20 80%)}}
+html[data-theme="dark"] body::before{background:
+  radial-gradient(620px 480px at 4% 0%,rgba(124,58,237,.55),transparent 65%),
+  radial-gradient(680px 520px at 98% 2%,rgba(10,132,255,.45),transparent 65%),
+  linear-gradient(180deg,#1d1547,#0d0b20 80%)}
+html[data-theme="light"] body::before{background:
+  radial-gradient(620px 480px at 4% 0%,rgba(167,139,250,.55),transparent 65%),
+  radial-gradient(680px 520px at 98% 2%,rgba(56,189,248,.48),transparent 65%),
+  linear-gradient(180deg,#e6e0ff,#f8f8fa 80%)}
+.hero,.paste-card,.trust-row,.chips{max-width:880px;margin-left:auto;margin-right:auto}
+.platform-card{height:100%}
+.platform-grid{align-items:stretch}
+.section h2{position:relative}
+.section h2::after{content:"";display:block;width:56px;height:4px;border-radius:999px;margin-top:10px;
+  background:linear-gradient(90deg,#6d28d9,#0a84ff)}
+.platform-card:hover,.feature-card:hover,.step-card:hover{border-color:rgba(124,58,237,.55)}
+/* Colored container at the bottom */
+.site-footer{position:relative;margin-top:120px;padding:56px 20px 44px;color:#ffffff;
+  background:linear-gradient(120deg,#6d28d9,#0a84ff);text-align:center}
+.site-footer::before{content:"";display:block;position:absolute;left:0;right:0;top:-69px;height:70px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0,70 L0,42 C240,4 480,66 720,38 C960,10 1200,58 1440,26 L1440,70 Z' fill='%236d28d9'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.footer-brand{display:flex;flex-direction:column;align-items:center;gap:8px}
+.footer-brand img{margin:0 auto}
+.footer-brand p,.footer-note{color:rgba(255,255,255,.90)}
+.footer-brand em,.powered-by strong{color:#ffffff}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.footer-links span,.footer-links a{border:1px solid rgba(255,255,255,.50);color:#ffffff;background:rgba(255,255,255,.12)}
+.powered-by{color:rgba(255,255,255,.94)}

@@ -7,7 +7,7 @@ export default function handler(req, res) {
     ok: true,
     service: "ClipDrop API",
     version: "v1",
-    release: "12.1.0",
+    release: "12.2.0",
     platform_count: PLATFORMS.length,
     providers: {
       tiktok: "connected",

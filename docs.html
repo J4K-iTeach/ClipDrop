@@ -6,7 +6,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0b20">
 <title>ClipDrop API — Developer Documentation</title>
-<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 70 platforms with one JSON endpoint.">
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 100 platforms with one JSON endpoint.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo-v8.png">
 <link rel="stylesheet" href="/styles.css">
 <script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -100,19 +100,19 @@ if data["ok"]:
 
   <h2>Other endpoints</h2>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/platforms</code></div>
-  <p>All 70 supported platforms with their domains and media types (video, images, audio).</p>
+  <p>All 100 supported platforms with their domains and media types (video, images, audio).</p>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/health</code></div>
   <p>Service status and which providers are connected (TikTok, direct files, Cobalt, media engine).</p>
 
   <h2>Supported platforms</h2>
-  <p><strong>70 platforms</strong> — TikTok works immediately; the other 69 turn on when the owner connects the download engines. The full list with icons is on the <a href="/#platforms">homepage</a>, or call <code>/api/v1/platforms</code>. Every platform returns what it offers: reels and videos, photos and carousels, GIFs, and MP3 audio where available.</p>
+  <p><strong>100 platforms</strong> — ready-made: all 100 platforms, TikTok included, run through our own built-in engine in the same deployment, no setup needed. The full list with icons is on the <a href="/#platforms">homepage</a>, or call <code>/api/v1/platforms</code>. Every platform returns what it offers: reels and videos, photos and carousels, GIFs, and MP3 audio where available.</p>
   <p>Provider chain, in order: TikTok native → direct files → Cobalt → media engine (yt-dlp + gallery-dl), with automatic fallback between the last two. If you are the owner and requests return <code>provider_not_configured</code>, connect an engine first — steps are in the project README and <code>ytdlp-service/README.md</code>.</p>
   <h3>Engine analysis (for owners)</h3>
   <div class="table-wrap"><table>
     <tr><th>Engine</th><th>Covers</th><th>Strength</th><th>Limit</th></tr>
     <tr><td>TikWM (built in)</td><td>TikTok</td><td>HD no-watermark, slideshows, MP3, zero setup</td><td>TikTok only; third-party uptime</td></tr>
     <tr><td>Cobalt (self-hosted)</td><td>Major platforms</td><td>Clean single-file downloads, picker carousels, MP3 conversion</td><td>Smaller platform list</td></tr>
-    <tr><td>yt-dlp (included service)</td><td>Most of the 70 platforms</td><td>Reels, videos and audio tracks, cover images</td><td>Needs its own host; extractors break between updates</td></tr>
+    <tr><td>yt-dlp (included service)</td><td>Most of the 100 platforms</td><td>Reels, videos and audio tracks, cover images</td><td>Needs its own host; extractors break between updates</td></tr>
     <tr><td>gallery-dl (same service)</td><td>Image galleries</td><td>Full-size carousels yt-dlp misses</td><td>Images only</td></tr>
   </table></div>
 

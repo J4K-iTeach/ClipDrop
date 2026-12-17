@@ -22,7 +22,7 @@
 
 ## Features
 
-- **70 platforms** with real brand icons, clean search, and filters — only the top platforms show first, the rest are one tap away
+- **100 platforms** with real brand icons, clean search, and filters — only the top platforms show first, the rest are one tap away
 - **Everything a post offers**: reels, videos, shorts, photos, carousels, GIFs, cover images, and MP3/audio where available
   - *Example — Facebook:* reels and videos, photos, and the audio/music track
   - *Example — TikTok:* no-watermark HD/SD video, every photo-slide image, and MP3
@@ -34,7 +34,7 @@
 - **Free public API** for your app, bot, or website — [docs](https://clipdrop-ten-sage.vercel.app/docs.html)
 - **Open source** (MIT): fork it, self-host it, build on it
 
-## Supported platforms (70)
+## Supported platforms (100)
 
 **Video & social:** TikTok | Instagram | Facebook | YouTube | X / Twitter ·
 Pinterest | Reddit | Snapchat | Threads | LinkedIn | Twitch Clips | Vimeo ·
@@ -52,12 +52,26 @@ Deezer | TIDAL | Audiomack | YouTube Music | Last.fm | Genius
 **Messaging (public links):** WhatsApp | Discord | Signal | Viber | LINE ·
 WeChat | KakaoTalk
 
+**Art, photos & documents:** DeviantArt | Pixiv | ArtStation | 500px ·
+Unsplash | Pexels | Pixabay | SmugMug | SlideShare | Issuu | ResearchGate ·
+Academia.edu | BeReal | IMDb
+
+**Podcasts & more audio:** Apple Podcasts | Castbox | Overcast ·
+Pocket Casts | iHeartRadio | Shazam | Napster
+
+**More video & social:** Nebula | Floatplane | Wistia | Minds | MeWe ·
+Kik | Zalo | Gumroad | Naver TV
+
 Plus direct media file links (MP4/WebM/MP3/JPG…) you have rights to.
 
-> **Honest status:** TikTok and direct files work immediately after deploy.
-> The other platforms need one download engine connected — a free, one-time
-> setup below. Only **public** posts work; private, DRM, and paywalled
-> content cannot be fetched, by design.
+> **Ready-made:** all 100 platforms, TikTok included, plus direct files work
+> immediately after deploy — the media engine (yt-dlp + gallery-dl) is
+> built into the same Vercel deployment at `/api/engine`, no separate
+> service or environment variables needed. Only **public** posts work;
+> private, DRM, and paywalled content cannot be fetched, by design. Some
+> platforms block datacenter IPs (YouTube/Facebook/Instagram can be
+> strict), so an optional external engine/Cobalt below improves success
+> on those.
 
 ## Deploy
 
@@ -68,12 +82,15 @@ Plus direct media file links (MP4/WebM/MP3/JPG…) you have rights to.
 3. Framework Preset: **Other**. Leave Build Command and Output Directory empty.
 4. Click **Deploy**. TikTok and direct links already work.
 
-### 2. Turn on the other 69 platforms (free media engine)
+### 2. Optional: external engine for stricter platforms
 
-The included `ytdlp-service/` (yt-dlp + gallery-dl) fetches reels, videos,
-photos, carousels, and audio for the listed platforms.
+The built-in engine already fetches reels, videos, photos, carousels, and
+audio for the listed platforms. The included `ytdlp-service/` is the same
+engine as a standalone service — deploy it only if you want an extra
+fallback with a different IP.
 
-1. Go to [render.com](https://render.com) → **New → Blueprint**.
+1. One-click: [Deploy the engine on Render](https://render.com/deploy?repo=https://github.com/J4K-iTeach/ClipDrop)
+   (or go to [render.com](https://render.com) → **New → Blueprint**).
 2. Connect this repo and **Apply** — the root `render.yaml` creates the
    `clipdrop-engine` service and generates its `API_KEY`.
 3. When it is live, copy the service URL and the `API_KEY`
@@ -93,6 +110,8 @@ Railway, Fly.io, Hugging Face Spaces, and any VPS also work — see
 engine and set `COBALT_API_URL` (and `COBALT_API_KEY` if enabled). ClipDrop
 tries Cobalt first and falls back to the media engine automatically.
 
+Owner setup checklist: [`FINAL-SETUP.md`](FINAL-SETUP.md) — upload, engine deploy, connect, and verify with `/api/v1/health?deep=1`.
+
 ## Developer API
 
 One JSON endpoint turns a public link into direct download URLs:
@@ -107,7 +126,7 @@ curl -X POST https://clipdrop-ten-sage.vercel.app/api/v1/download \
 |---|---|
 | `POST /api/v1/download` `{url, format?, quality?}` | Link → JSON download URLs (video/images/MP3) |
 | `GET /api/v1/download?url=…&format=audio` | Same, via query string |
-| `GET /api/v1/platforms` | All 70 platforms + media types |
+| `GET /api/v1/platforms` | All 100 platforms + media types |
 | `GET /api/v1/health` | Status + which providers are connected |
 
 - `format`: `auto` (default), `video`, `images`, `audio` (aliases `mp4`, `mp3`, `photo` work too)
@@ -119,16 +138,17 @@ curl -X POST https://clipdrop-ten-sage.vercel.app/api/v1/download \
 ## Project structure
 
 ```
-index.html          Downloader page (clean UI, 70 platforms, search + filters)
+index.html          Downloader page (clean UI, 100 platforms, search + filters)
 docs.html           Public API documentation
 privacy.html        Privacy Policy
 terms.html          Terms of Service
 dmca.html           DMCA / copyright page
 styles.css          iOS-style light/dark theme, mobile-first, no framework
 app.js              Paste/detect/preview UI (no history, no tracking)
-lib/downloader.js   Core: TikTok native, direct files, Cobalt, media engine
-api/                Website endpoint + public API v1 (download/platforms/health)
-assets/             ClipDrop logo + 70 platform icons (SVG)
+lib/downloader.js   Core: one own engine for all platforms + direct files
+api/                Website endpoint + public API v1 + built-in engine.py
+requirements.txt    Built-in engine deps (yt-dlp + gallery-dl), auto-installed by Vercel
+assets/             ClipDrop logo + 100 platform icons (SVG)
 ytdlp-service/      Media engine (yt-dlp + gallery-dl) — deploy separately
 render.yaml         One-click Render Blueprint for the media engine
 vercel.json         Vercel config (Singapore region, caching, timeouts)

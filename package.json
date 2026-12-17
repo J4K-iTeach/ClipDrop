@@ -1,7 +1,7 @@
 {
   "name": "clipdrop",
-  "version": "13.1.0",
-  "description": "ClipDrop \u2014 all-in-one social media downloader for 70 platforms (video, images, MP3) with a public developer API. Ready for Vercel.",
+  "version": "17.1.0",
+  "description": "ClipDrop \u2014 all-in-one social media downloader for 100 platforms (video, images, MP3) with a public developer API. Ready for Vercel.",
   "type": "module",
   "license": "MIT",
   "author": "J4K iTeach, Inc.",

@@ -97,7 +97,8 @@ def via_ytdlp(url: str, want_format: str, quality: str):
     import yt_dlp
     opts = {
         "quiet": True, "no_warnings": True, "noplaylist": True,
-        "socket_timeout": 15, "retries": 0, "extractor_retries": 0, "extract_flat": False,
+        "socket_timeout": 12, "retries": 1, "extractor_retries": 1, "extract_flat": False,
+        "http_headers": {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"},
         "skip_download": True, "nocheckcertificate": False,
     }
     with yt_dlp.YoutubeDL(opts) as ydl:
@@ -107,7 +108,11 @@ def via_ytdlp(url: str, want_format: str, quality: str):
     if info.get("is_live"):
         raise ValueError("Live streams cannot be saved. Paste a finished video or clip link.")
     downloads = pick_downloads(info, want_format, quality)
-    if want_format in ("auto", "images") and info.get("thumbnail"):
+    if want_format == "images" and info.get("thumbnail") and not downloads:
+        downloads.append({"type": "image", "format": "JPG",
+                          "label": "Download cover image", "quality": "Full size",
+                          "url": info["thumbnail"]})
+    if want_format == "auto" and downloads and info.get("thumbnail"):
         downloads.append({"type": "image", "format": "JPG",
                           "label": "Download cover image", "quality": "Full size",
                           "url": info["thumbnail"]})
@@ -132,7 +137,7 @@ def via_gallery_dl(url: str):
     """Image galleries / carousels that yt-dlp does not handle."""
     out = subprocess.run(
         [sys.executable, "-m", "gallery_dl", "-g", "--range", "1-30", url],
-        capture_output=True, text=True, timeout=25)
+        capture_output=True, text=True, timeout=20)
     urls = [l.strip() for l in out.stdout.splitlines() if l.strip().startswith("http")]
     downloads = []
     for u in urls:
@@ -191,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.1.0",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

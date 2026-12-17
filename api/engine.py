@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""ClipDrop BUILT-IN media engine — runs inside the same Vercel deployment.
+
+No separate Render service and no environment variables needed: Vercel
+installs requirements.txt and serves this file at /api/engine, and the
+website/API call it automatically (like TikTok, ready-made). The optional
+external engine in ytdlp-service/ remains only as an extra fallback.
+
+ClipDrop media engine — yt-dlp (video/audio) + gallery-dl (photos).
+
+POST /            {"url": "...", "format": "auto|video|audio|images", "quality": "1080"}
+GET  /health      status + extractor count
+Auth: set API_KEY env; callers send Authorization: Bearer <key>.
+Returns direct media URLs only — nothing is downloaded or stored here.
+Public links only: no cookies, no logins, no DRM/paywall bypass.
+"""
+import ipaddress, json, os, re, socket, subprocess, sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+API_KEY = os.environ.get("CLIPDROP_INTERNAL_KEY", "").strip()  # optional; empty = ready-made
+PORT = int(os.environ.get("PORT", "8080"))
+
+def host_is_public(hostname: str) -> bool:
+    if not hostname or hostname in ("localhost",) or hostname.endswith((".local", ".internal")):
+        return False
+    try:
+        ip = ipaddress.ip_address(hostname)  # literal IP in the URL
+        return not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved)
+    except ValueError:
+        pass
+    try:
+        for info in socket.getaddrinfo(hostname, None):
+            ip = ipaddress.ip_address(info[4][0])
+            if ip in ipaddress.ip_network("198.18.0.0/15"):
+                continue  # benchmarking range some resolvers map public names into
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                return False
+    except Exception:
+        return True  # DNS hiccup here: let the extractor try and fail cleanly
+    return True
+
+def fmt_size(n):
+    if not n: return ""
+    mb = n / (1024 * 1024)
+    return f"{mb:.1f} MB" if mb >= 1 else f"{max(1, round(n/1024))} KB"
+
+def pick_downloads(info: dict, want_format: str, quality: str):
+    """Choose direct URLs from yt-dlp format list. Progressive (audio+video
+    in one file) first so the saved file always has sound."""
+    max_h = 99999 if quality == "max" else int(quality or 1080)
+    formats = [f for f in (info.get("formats") or []) if f.get("url")]
+    downloads = []
+
+    def height(f): return f.get("height") or 0
+    progressive = sorted(
+        [f for f in formats if f.get("vcodec") not in (None, "none") and f.get("acodec") not in (None, "none")],
+        key=lambda f: (height(f) <= max_h, height(f), f.get("tbr") or 0), reverse=True)
+    video_only = sorted(
+        [f for f in formats if f.get("vcodec") not in (None, "none") and f.get("acodec") in (None, "none")],
+        key=lambda f: (height(f) <= max_h, height(f), f.get("tbr") or 0), reverse=True)
+    audio = sorted(
+        [f for f in formats if f.get("acodec") not in (None, "none") and f.get("vcodec") in (None, "none")],
+        key=lambda f: f.get("abr") or f.get("tbr") or 0, reverse=True)
+
+    if want_format in ("auto", "video"):
+        seen_heights = set()
+        for f in progressive[:6]:
+            h = height(f)
+            if h in seen_heights: continue
+            seen_heights.add(h)
+            label = "Download video" + (f" {h}p" if h else "")
+            q = (f"{h}p" if h else (f.get("ext") or "MP4").upper())
+            size = fmt_size(f.get("filesize") or f.get("filesize_approx"))
+            downloads.append({"type": "video", "format": (f.get("ext") or "mp4").upper(),
+                              "label": label, "quality": q + (f" · {size}" if size else ""), "url": f["url"]})
+            if len(downloads) >= 3: break
+        if not downloads and video_only:
+            f = video_only[0]
+            downloads.append({"type": "video", "format": (f.get("ext") or "mp4").upper(),
+                              "label": "Download video (may have no sound)",
+                              "quality": f"{height(f)}p" if height(f) else "Video", "url": f["url"]})
+    if want_format in ("auto", "audio"):
+        if audio:
+            f = audio[0]
+            downloads.append({"type": "audio", "format": (f.get("ext") or "m4a").upper(),
+                              "label": "Download audio only", "quality": "Audio", "url": f["url"]})
+        elif progressive:
+            # No separate audio track (common on Facebook reels): the best
+            # progressive file carries the sound, so also offer it as audio.
+            f = progressive[0]
+            downloads.append({"type": "audio", "format": (f.get("ext") or "mp4").upper(),
+                              "label": "Download audio only", "quality": "Audio", "url": f["url"]})
+    # Single-file sites: yt-dlp puts the URL on the info dict itself.
+    if not downloads and info.get("url"):
+        ext = (info.get("ext") or "mp4").lower()
+        typ = "audio" if ext in ("mp3", "m4a", "opus", "ogg", "wav") else "image" if ext in ("jpg", "jpeg", "png", "webp", "gif") else "video"
+        if want_format == "auto" or want_format == typ or (want_format == "images" and typ == "image"):
+            downloads.append({"type": typ, "format": ext.upper(), "label": "Download file",
+                              "quality": ext.upper(), "url": info["url"]})
+    return downloads
+
+def via_ytdlp(url: str, want_format: str, quality: str):
+    import yt_dlp
+    opts = {
+        "quiet": True, "no_warnings": True, "noplaylist": True,
+        "socket_timeout": 12, "retries": 1, "extractor_retries": 1, "extract_flat": False,
+        "http_headers": {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"},
+        "skip_download": True, "nocheckcertificate": False,
+    }
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=False)
+    if info.get("_type") == "playlist" and info.get("entries"):
+        info = next((e for e in info["entries"] if e), info)
+    if info.get("is_live"):
+        raise ValueError("Live streams cannot be saved. Paste a finished video or clip link.")
+    downloads = pick_downloads(info, want_format, quality)
+    if want_format == "images" and info.get("thumbnail") and not downloads:
+        downloads.append({"type": "image", "format": "JPG",
+                          "label": "Download cover image", "quality": "Full size",
+                          "url": info["thumbnail"]})
+    if want_format == "auto" and downloads and info.get("thumbnail"):
+        downloads.append({"type": "image", "format": "JPG",
+                          "label": "Download cover image", "quality": "Full size",
+                          "url": info["thumbnail"]})
+    if not downloads:
+        raise ValueError("No downloadable media found on that page.")
+    kind = "images" if all(d["type"] == "image" for d in downloads) else \
+           "audio" if all(d["type"] == "audio" for d in downloads) else "video"
+    return {
+        "ok": True,
+        "platform": info.get("extractor_key") or info.get("extractor") or "Web",
+        "kind": kind,
+        "title": info.get("title") or "Your download is ready",
+        "author": info.get("uploader") or info.get("channel") or "",
+        "author_username": info.get("uploader_id") or "",
+        "thumbnail": info.get("thumbnail") or "",
+        "duration_seconds": info.get("duration"),
+        "downloads": downloads,
+    }
+
+IMG_EXT = re.compile(r"\.(jpe?g|png|webp|gif)(\?|$)", re.I)
+def via_gallery_dl(url: str):
+    """Image galleries / carousels that yt-dlp does not handle."""
+    out = subprocess.run(
+        [sys.executable, "-m", "gallery_dl", "-g", "--range", "1-30", url],
+        capture_output=True, text=True, timeout=20)
+    urls = [l.strip() for l in out.stdout.splitlines() if l.strip().startswith("http")]
+    downloads = []
+    for u in urls:
+        if IMG_EXT.search(u):
+            downloads.append({"type": "image", "format": "JPG",
+                              "label": f"Download image {len(downloads)+1}",
+                              "quality": "Full size", "url": u})
+        elif re.search(r"\.(mp4|webm|mov)(\?|$)", u, re.I):
+            downloads.append({"type": "video", "format": "MP4",
+                              "label": "Download video", "quality": "Full size", "url": u})
+        elif re.search(r"\.(mp3|m4a|opus|ogg)(\?|$)", u, re.I):
+            downloads.append({"type": "audio", "format": "MP3",
+                              "label": "Download audio only", "quality": "Audio", "url": u})
+    if not downloads:
+        raise ValueError("No media found on that page.")
+    images = [d["url"] for d in downloads if d["type"] == "image"]
+    return {
+        "ok": True, "platform": "Web",
+        "kind": "images" if images and len(images) == len(downloads) else "mixed",
+        "title": "Media", "author": "", "thumbnail": images[0] if images else "",
+        "downloads": downloads,
+    }
+
+def handle(payload: dict):
+    url = str(payload.get("url") or "").strip()
+    want = str(payload.get("format") or "auto").lower()
+    if want not in ("auto", "video", "audio", "images"): want = "auto"
+    quality = str(payload.get("quality") or "1080").lower().replace("p", "")
+    if quality not in ("144","240","360","480","720","1080","1440","2160","max"): quality = "1080"
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not host_is_public(parsed.hostname or ""):
+        return 400, {"ok": False, "code": "invalid_url", "message": "Only public http/https links are supported."}
+    errors = []
+    order = ["gallery", "ytdlp"] if want == "images" else ["ytdlp", "gallery"]
+    for engine in order:
+        try:
+            result = via_gallery_dl(url) if engine == "gallery" else via_ytdlp(url, want, quality)
+            return 200, result
+        except Exception as e:  # try the other engine before giving up
+            errors.append(str(e)[:300])
+    return 502, {"ok": False, "code": "download_failed",
+                 "message": "Could not fetch that link. Make sure the post is public and the link points to one post, not a profile or search page."}
+
+class handler(BaseHTTPRequestHandler):
+    def _send(self, status, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        if self.path.rstrip("/") in ("", "/health"):
+            try:
+                import yt_dlp
+                count = len(yt_dlp.extractor.gen_extractors())
+            except Exception:
+                count = 0
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.1.0",
+                                    "extractors": count, "auth_required": bool(API_KEY)})
+        return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
+    def do_POST(self):
+        if API_KEY and self.headers.get("Authorization", "") != f"Bearer {API_KEY}":
+            return self._send(401, {"ok": False, "code": "unauthorized", "message": "Missing or invalid API key."})
+        try:
+            length = min(int(self.headers.get("Content-Length") or 0), 65536)
+            payload = json.loads(self.rfile.read(length) or b"{}")
+        except Exception:
+            return self._send(400, {"ok": False, "code": "bad_json", "message": "Send JSON: {\"url\": \"https://...\"}"})
+        status, obj = handle(payload)
+        return self._send(status, obj)
+    def log_message(self, *args):
+        pass
+
+if __name__ == "__main__":  # local run only; Vercel imports `handler`
+    print(f"ClipDrop built-in engine on :{PORT}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), handler).serve_forever()

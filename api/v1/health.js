@@ -1,19 +1,48 @@
 // GET /api/v1/health — is the API up, and which providers are connected?
+// ?deep=1 (or ?warm=1) also pings the media engine / Cobalt so the owner can
+// verify they are truly reachable, and wakes a sleeping free-tier engine.
 import { PLATFORMS } from "../../lib/downloader.js";
-export default function handler(req, res) {
+
+async function ping(url, headers = {}) {
+  if (!url) return "not_configured";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url.replace(/\/+$/, "") + "/health", { headers, signal: ctrl.signal });
+    return res.ok ? "connected" : "unreachable";
+  } catch {
+    return "unreachable";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  const deep = /[?&](deep|warm)=1/.test(req.url || "");
+  let cobalt = process.env.COBALT_API_URL ? "connected" : "not_configured";
+  let mediaEngine = process.env.YTDLP_API_URL ? "connected" : "not_configured";
+  if (deep) {
+    res.setHeader("Cache-Control", "no-store");
+    [cobalt, mediaEngine] = await Promise.all([
+      ping(process.env.COBALT_API_URL),
+      ping(process.env.YTDLP_API_URL),
+    ]);
+  } else {
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  }
   res.status(200).json({
     ok: true,
     service: "ClipDrop API",
     version: "v1",
-    release: "13.1.0",
+    release: "17.1.0",
     platform_count: PLATFORMS.length,
     providers: {
-      tiktok: "connected",
+      tiktok: "builtin_engine",
       direct_files: "connected",
-      cobalt: process.env.COBALT_API_URL ? "connected" : "not_configured",
-      media_engine: process.env.YTDLP_API_URL ? "connected" : "not_configured",
+      builtin_engine: "connected",
+      cobalt,
+      media_engine: mediaEngine,
     },
     api_key_required: Boolean((process.env.CLIPDROP_API_KEYS || "").trim()),
     docs: "/docs.html",

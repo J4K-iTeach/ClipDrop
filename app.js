@@ -69,6 +69,36 @@ const PLATFORMS = [
   { id: "genius", name: "Genius", hosts: ["genius.com"], color: "#111111", note: "Images | Audio | Beta" },
   { id: "goodreads", name: "Goodreads", hosts: ["goodreads.com"], color: "#553b08", note: "Images | Beta" },
   { id: "letterboxd", name: "Letterboxd", hosts: ["letterboxd.com"], color: "#14181c", note: "Images | Beta" },
+  { id: "deviantart", name: "DeviantArt", hosts: ["deviantart.com"], color: "#05cc47", note: "Images | Art | Beta" },
+  { id: "pixiv", name: "Pixiv", hosts: ["pixiv.net"], color: "#0096fa", note: "Images | Art | Beta" },
+  { id: "artstation", name: "ArtStation", hosts: ["artstation.com"], color: "#13aff0", note: "Images | Videos | Beta" },
+  { id: "500px", name: "500px", hosts: ["500px.com"], color: "#222222", note: "Images | Photos | Beta" },
+  { id: "unsplash", name: "Unsplash", hosts: ["unsplash.com"], color: "#111111", note: "Images | Photos" },
+  { id: "pexels", name: "Pexels", hosts: ["pexels.com"], color: "#05a081", note: "Images | Videos" },
+  { id: "pixabay", name: "Pixabay", hosts: ["pixabay.com"], color: "#2ec66d", note: "Images | Videos" },
+  { id: "smugmug", name: "SmugMug", hosts: ["smugmug.com"], color: "#6db33f", note: "Images | Photos | Beta" },
+  { id: "slideshare", name: "SlideShare", hosts: ["slideshare.net"], color: "#0077b5", note: "Images | Slides | Beta" },
+  { id: "issuu", name: "Issuu", hosts: ["issuu.com"], color: "#f26f61", note: "Images | Magazines | Beta" },
+  { id: "researchgate", name: "ResearchGate", hosts: ["researchgate.net"], color: "#00a99d", note: "Images | Papers | Beta" },
+  { id: "academia", name: "Academia.edu", hosts: ["academia.edu"], color: "#41454a", note: "Images | Papers | Beta" },
+  { id: "applepodcasts", name: "Apple Podcasts", hosts: ["podcasts.apple.com"], color: "#9933ff", note: "Audio | Podcasts | Beta" },
+  { id: "castbox", name: "Castbox", hosts: ["castbox.fm"], color: "#f55b23", note: "Audio | Podcasts | Beta" },
+  { id: "overcast", name: "Overcast", hosts: ["overcast.fm"], color: "#fc7e0f", note: "Audio | Podcasts | Beta" },
+  { id: "pocketcasts", name: "Pocket Casts", hosts: ["pocketcasts.com", "pca.st"], color: "#f43e37", note: "Audio | Podcasts | Beta" },
+  { id: "iheartradio", name: "iHeartRadio", hosts: ["iheart.com"], color: "#c6002b", note: "Audio | Radio | Beta" },
+  { id: "shazam", name: "Shazam", hosts: ["shazam.com"], color: "#0088ff", note: "Audio | Music | Beta" },
+  { id: "napster", name: "Napster", hosts: ["napster.com"], color: "#2251cc", note: "Audio | Music | Beta" },
+  { id: "nebula", name: "Nebula", hosts: ["nebula.tv"], color: "#1f6f9f", note: "Videos | Beta" },
+  { id: "floatplane", name: "Floatplane", hosts: ["floatplane.com"], color: "#00aeef", note: "Videos | Beta" },
+  { id: "wistia", name: "Wistia", hosts: ["wistia.com", "wi.st"], color: "#54bbff", note: "Videos | Beta" },
+  { id: "bereal", name: "BeReal", hosts: ["bereal.com", "bere.al"], color: "#111111", note: "Photos | Images | Beta" },
+  { id: "minds", name: "Minds", hosts: ["minds.com"], color: "#111111", note: "Videos | Photos | Beta" },
+  { id: "mewe", name: "MeWe", hosts: ["mewe.com"], color: "#173a6b", note: "Videos | Photos | Beta" },
+  { id: "kik", name: "Kik", hosts: ["kik.com"], color: "#82bc23", note: "Photos | Videos | Beta" },
+  { id: "zalo", name: "Zalo", hosts: ["zalo.me"], color: "#0068ff", note: "Photos | Videos | Beta" },
+  { id: "gumroad", name: "Gumroad", hosts: ["gumroad.com"], color: "#111111", note: "Videos | Audio | Beta" },
+  { id: "naver", name: "Naver TV", hosts: ["naver.com"], color: "#03c75a", note: "Videos | Clips | Beta" },
+  { id: "imdb", name: "IMDb", hosts: ["imdb.com"], color: "#111111", note: "Videos | Trailers | Beta" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -261,7 +291,7 @@ const mediaOf = (p) => {
   return tags.length ? tags : ["video"];
 };
 $("platform-grid").innerHTML = PLATFORMS.map((p, i) => `
-  <div class="platform-card" data-index="${i}" data-media="${mediaOf(p).join(" ")}" style="animation-delay:${Math.min(i * 18, 360)}ms">
+  <div class="platform-card" data-index="${i}" data-media="${mediaOf(p).join(" ")}">
     <div class="platform-icon" style="background:${p.color}"><img src="/assets/icons/${p.id}.svg" alt="${p.name} icon" loading="lazy" decoding="async" width="25" height="25"></div>
     <h3>${p.name}</h3><p>${p.note}</p>
   </div>`).join("");
@@ -313,8 +343,11 @@ document.querySelectorAll(".fpill").forEach((btn) => {
 
 $("show-all-btn")?.addEventListener("click", () => {
   gridExpanded = !gridExpanded;
-  $("show-all-btn").textContent = gridExpanded ? "Show less" : `Show all ${PLATFORMS.length} platforms`;
+  const btn = $("show-all-btn");
+  btn.textContent = gridExpanded ? "Show less" : `Show all ${PLATFORMS.length} platforms`;
+  btn.setAttribute("aria-expanded", String(gridExpanded));
   applyPlatformFilter();
+  if (!gridExpanded) $("platform-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 applyPlatformFilter();
 
@@ -327,3 +360,6 @@ $("theme-btn")?.addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("clipdrop-theme", next); } catch (e) {}
 });
+
+// Wake a sleeping free-tier media engine early so the first download is fast.
+try { fetch("/api/v1/health?warm=1").catch(() => {}); } catch {}

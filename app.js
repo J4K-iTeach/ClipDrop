@@ -1,18 +1,18 @@
 const PLATFORMS = [
-  { id: "tiktok",        name: "TikTok",       hosts: ["tiktok.com"],                          color: "#000000", note: "Videos | Images | MP3" },
+  { id: "tiktok",        name: "TikTok",       hosts: ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"],                          color: "#000000", note: "Videos | Images | MP3" },
   { id: "instagram",     name: "Instagram",    hosts: ["instagram.com"],                       color: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)", note: "Reels | Photos | Carousels | MP3" },
   { id: "facebook",      name: "Facebook",     hosts: ["facebook.com", "fb.watch"],            color: "#1877f2", note: "Reels | Videos | Photos | MP3" },
   { id: "youtube",       name: "YouTube",      hosts: ["youtube.com", "youtu.be"],             color: "#ff0000", note: "Shorts | Videos | MP3 | Thumbs" },
-  { id: "x",             name: "X / Twitter",  hosts: ["x.com", "twitter.com"],                color: "#000000", note: "Videos | Images | GIF | MP3" },
+  { id: "x",             name: "X / Twitter",  hosts: ["x.com", "twitter.com", "mobile.twitter.com"],                color: "#000000", note: "Videos | Images | GIF | MP3" },
   { id: "pinterest",     name: "Pinterest",    hosts: ["pinterest.com", "pinterest.ph", "pin.it"], color: "#e60023", note: "Video pins | Images | GIF" },
   { id: "reddit",        name: "Reddit",       hosts: ["reddit.com", "redd.it"],               color: "#ff4500", note: "Videos | Images | GIF | MP3" },
   { id: "snapchat",      name: "Snapchat",     hosts: ["snapchat.com"],                        color: "#c9a800", note: "Spotlight | Stories | Photos" },
   { id: "threads",       name: "Threads",      hosts: ["threads.net", "threads.com"],          color: "#000000", note: "Videos | Images | Carousels" },
-  { id: "linkedin",      name: "LinkedIn",     hosts: ["linkedin.com"],                        color: "#0a66c2", note: "Videos | Images | MP3" },
+  { id: "linkedin",      name: "LinkedIn",     hosts: ["linkedin.com", "lnkd.in"],                        color: "#0a66c2", note: "Videos | Images | MP3" },
   { id: "twitch",        name: "Twitch Clips", hosts: ["twitch.tv"],                           color: "#9146ff", note: "Clips | VOD | MP3" },
-  { id: "vimeo",         name: "Vimeo",        hosts: ["vimeo.com"],                           color: "#1ab7ea", note: "Videos | MP3" },
+  { id: "vimeo",         name: "Vimeo",        hosts: ["vimeo.com", "player.vimeo.com"],                           color: "#1ab7ea", note: "Videos | MP3" },
   { id: "dailymotion",   name: "Dailymotion",  hosts: ["dailymotion.com", "dai.ly"],           color: "#0a0a0a", note: "Videos | MP3" },
-  { id: "soundcloud",    name: "SoundCloud",   hosts: ["soundcloud.com"],                      color: "#ff5500", note: "Audio MP3" },
+  { id: "soundcloud",    name: "SoundCloud",   hosts: ["soundcloud.com", "on.soundcloud.com"],                      color: "#ff5500", note: "Audio MP3" },
   { id: "tumblr",        name: "Tumblr",       hosts: ["tumblr.com"],                          color: "#001935", note: "Videos | Images | Audio" },
   { id: "bluesky",       name: "Bluesky",      hosts: ["bsky.app"],                            color: "#0285ff", note: "Videos | Images | GIF" },
   { id: "bilibili",      name: "Bilibili",     hosts: ["bilibili.com", "b23.tv"],              color: "#00a1d6", note: "Video | MP3" },
@@ -23,7 +23,7 @@ const PLATFORMS = [
   { id: "rumble",        name: "Rumble",       hosts: ["rumble.com"],                          color: "#85c742", note: "Videos | Beta" },
   { id: "kick",          name: "Kick",         hosts: ["kick.com"],                            color: "#53fc18", note: "Clips | VOD | Beta" },
   { id: "imgur",         name: "Imgur",        hosts: ["imgur.com"],                           color: "#1bb76e", note: "Images | GIF | Beta" },
-  { id: "spotify",       name: "Spotify",      hosts: ["open.spotify.com"],                    color: "#1db954", note: "Audio | Covers | Beta" },
+  { id: "spotify",       name: "Spotify",      hosts: ["open.spotify.com", "spotify.link"],                    color: "#1db954", note: "Audio | Covers | Beta" },
   { id: "telegram",      name: "Telegram",     hosts: ["t.me", "telegram.me"],                 color: "#26a5e4", note: "Videos | Photos | Audio | Beta" },
   { id: "sinaweibo",     name: "Weibo",        hosts: ["weibo.com", "weibo.cn"],               color: "#e6162d", note: "Videos | Images | Beta" },
   { id: "niconico",      name: "Niconico",     hosts: ["nicovideo.jp", "nico.ms"],             color: "#231815", note: "Videos | Beta" },
@@ -127,11 +127,45 @@ function detectPlatform(raw) {
   } catch { return null; }
 }
 
+
+// Accurate link classification: platform + what the link actually points to.
+// A profile/search/homepage link must never be reported as a detected post.
+const POST_PATHS = {
+  instagram: /^\/(p|reel|reels|tv)\/[A-Za-z0-9_-]+/,
+  tiktok: /^(\/@[^/]+\/(video|photo)\/\d+|\/(t|v)\/[A-Za-z0-9]+)/,
+  youtube: /^(\/watch|\/shorts\/[A-Za-z0-9_-]+|\/live\/[A-Za-z0-9_-]+|\/embed\/[A-Za-z0-9_-]+)/,
+  youtubemusic: /^\/watch/,
+  x: /^\/[^/]+\/status\/\d+/,
+  facebook: /\/(watch|reel|reels|videos|share|posts|photo|permalink|story\.php)/,
+  threads: /^\/@[^/]+\/post\/[A-Za-z0-9_-]+/,
+  reddit: /^\/r\/[^/]+\/comments\//,
+  pinterest: /^\/pin\//,
+};
+function classifyLink(u, platform) {
+  if (!platform) return "unknown";
+  const path = u.pathname || "/";
+  if (["vm.tiktok.com","vt.tiktok.com","fb.watch","youtu.be","pin.it","redd.it","instagr.am","lnkd.in","spotify.link","on.soundcloud.com","dai.ly"].includes(u.hostname.replace(/^www\./,"")))
+    return "post";
+  const rule = POST_PATHS[platform.id];
+  if (!rule) return path.length > 1 ? "post" : "page";
+  if (rule.test(path)) return "post";
+  if (path === "/" || /^\/(explore|search|home|feed|discover|trending|results)/.test(path)) return "page";
+  return "profile";
+}
+
 function syncInputUi() {
   $("clear-btn").hidden = !input.value;
   const p = input.value.trim() ? detectPlatform(input.value) : null;
   hint.hidden = !p;
-  if (p) hint.innerHTML = `Detected: <b>${p.name}</b> — ${p.note}. Tap Download.`;
+  if (p) {
+    let kind = "post";
+    try { kind = classifyLink(new URL(extractUrl(input.value)), p); } catch {}
+    hint.innerHTML = kind === "post"
+      ? `Detected: <b>${p.name}</b> post — ${p.note}. Tap Download.`
+      : kind === "profile"
+        ? `That is a <b>${p.name}</b> profile link, not a post. Open the post, copy its link, then paste it here.`
+        : `That is the <b>${p.name}</b> homepage/search, not a post. Open the post, copy its link, then paste it here.`;
+  }
 }
 input.addEventListener("input", syncInputUi);
 
@@ -219,7 +253,8 @@ function renderResult(data) {
 
   // One viewer for everything: photos, videos, or mixed. No format tabs —
   // paste once and every file shows: this item, all items, and the MP3.
-  const media = data.downloads.filter((d) => d.type === "image" || d.type === "video");
+  const media = data.downloads.filter((d) => d.type === "image" || d.type === "video")
+    .sort((a, b) => (a.type === "video" ? 0 : 1) - (b.type === "video" ? 0 : 1));
   const audio = data.downloads.find((d) => d.type === "audio")
     || data.downloads.find((d) => d.type === "video");
   const viewer = $("result-viewer");
@@ -302,7 +337,8 @@ function renderResult(data) {
   show(0);
 
   // Caption with Copy button
-  const captionText = (data.caption || "").trim();
+  const captionText = (data.caption || "").trim()
+    || ((data.title && !/^(Instagram post|Media download|Your download)/.test(data.title)) ? data.title.trim() : "");
   $("result-caption").hidden = !captionText;
   if (captionText) {
     $("caption-text").textContent = captionText;

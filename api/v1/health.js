@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     ok: true,
     service: "ClipDrop API",
     version: "v1",
-    release: "18.0.0",
+    release: "18.2.1",
     platform_count: PLATFORMS.length,
     providers: {
       tiktok: "builtin_engine",

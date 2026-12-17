@@ -132,6 +132,7 @@ def via_ytdlp(url: str, want_format: str, quality: str):
         "platform": info.get("extractor_key") or info.get("extractor") or "Web",
         "kind": kind,
         "title": info.get("title") or "Your download is ready",
+        "caption": (info.get("description") or "").strip(),
         "author": info.get("uploader") or info.get("channel") or "",
         "author_username": info.get("uploader_id") or "",
         "thumbnail": info.get("thumbnail") or "",
@@ -280,6 +281,20 @@ def _ig_best(candidates):
     cands = [c for c in (candidates or []) if c.get("url")]
     return max(cands, key=lambda c: c.get("width") or 0)["url"] if cands else ""
 
+def _ig_find_music(obj):
+    if isinstance(obj, dict):
+        for k in ("progressive_download_url", "fast_start_progressive_download_url"):
+            if isinstance(obj.get(k), str) and obj[k].startswith("http"):
+                return obj[k]
+        for v in obj.values():
+            found = _ig_find_music(v)
+            if found: return found
+    elif isinstance(obj, list):
+        for v in obj:
+            found = _ig_find_music(v)
+            if found: return found
+    return ""
+
 def parse_instagram_api(data: dict, want_format: str = "auto"):
     items = data.get("items") or []
     if not items:
@@ -300,6 +315,10 @@ def parse_instagram_api(data: dict, want_format: str = "auto"):
             downloads.append({"type": "image", "format": "JPG",
                               "label": f"Download image {sum(1 for d in downloads if d['type']=='image')+1}",
                               "quality": "Full size", "url": image})
+    music = _ig_find_music(item.get("clips_metadata") or item.get("music_metadata") or {})
+    if music and not any(d["type"] == "audio" for d in downloads):
+        downloads.append({"type": "audio", "format": "MP3", "label": "Download MP3 song",
+                          "quality": "Audio", "url": music})
     if not downloads:
         raise ValueError("Instagram API item carried no downloadable media.")
     user = (item.get("user") or {}).get("username", "")
@@ -317,6 +336,11 @@ def via_instagram(url: str, want_format: str = "auto"):
     if not m:
         raise ValueError("Not an Instagram post/reel link.")
     code = m.group(1)
+    is_reel = bool(re.search(r"instagram\.com/(?:reel|reels|tv)/", url))
+    def _accept(result):
+        if is_reel and not any(d["type"] == "video" for d in result.get("downloads", [])):
+            raise ValueError("route returned images only for a reel")
+        return result
     errors = []
     # 1) Media-info API with the public web app id
     try:
@@ -330,7 +354,7 @@ def via_instagram(url: str, want_format: str = "auto"):
         for host in ("i.instagram.com", "www.instagram.com"):
             try:
                 data = _ig_get_json(f"https://{host}/api/v1/media/{media_id}/info/", headers)
-                return parse_instagram_api(data, want_format)
+                return _accept(parse_instagram_api(data, want_format))
             except Exception as e:
                 last = e
         raise last or ValueError("media-info API failed")
@@ -338,7 +362,7 @@ def via_instagram(url: str, want_format: str = "auto"):
         errors.append(f"api: {e}")
     # 2) Public embed page
     try:
-        return via_instagram_embed(url, want_format)
+        return _accept(via_instagram_embed(url, want_format))
     except Exception as e:
         errors.append(f"embed: {e}")
     # 3) oEmbed thumbnail (single image beats an error)
@@ -347,9 +371,12 @@ def via_instagram(url: str, want_format: str = "auto"):
             "https://www.instagram.com/api/v1/oembed/?url="
             + _urlreq.quote(f"https://www.instagram.com/p/{code}/", safe=""))
         thumb = data.get("thumbnail_url")
+        if thumb and is_reel:
+            raise ValueError("oEmbed thumbnail only, reel needs video")
         if thumb:
             return {"ok": True, "platform": "Instagram", "kind": "images",
                     "title": data.get("title") or "Instagram post",
+                    "caption": (data.get("title") or "").strip(),
                     "author": data.get("author_name", ""), "author_username": "",
                     "thumbnail": thumb,
                     "downloads": [{"type": "image", "format": "JPG",
@@ -402,7 +429,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.0.0",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.2.1",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

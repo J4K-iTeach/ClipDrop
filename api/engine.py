@@ -381,6 +381,50 @@ def parse_instagram_graphql(data: dict, want_format: str = "auto"):
             "downloads": downloads}
 
 
+def _ig_fetch_as(url: str, ua: str):
+    req = _urlreq.Request(url, headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"})
+    with _urlreq.urlopen(req, timeout=12) as res:
+        return res.geturl(), (res.headers.get("Content-Type") or ""), res.read(2_000_000).decode("utf-8", "ignore")
+
+def parse_instagram_og(page: str, want_format: str = "auto"):
+    """Crawler view of the post page: og:image/video + og:description caption.
+    Instagram serves these to link-preview crawlers even when the API 401s."""
+    page = _ig_normalize_page(page.replace("&quot;", chr(1)))
+    def og(prop):
+        m = re.search(r'property="og:' + prop + r'"[^>]*content="([^"]+)"', page)
+        if not m:
+            m = re.search(r'content="([^"]+)"[^>]*property="og:' + prop + r'"', page)
+        return _ig_unescape(m.group(1)) if m else ""
+    image, video, desc = og("image"), og("video"), og("description")
+    if not image and not video:
+        raise ValueError("crawler page carried no og media")
+    caption = desc
+    m = re.search(r':\s*["\x01](.+)["\x01]\s*$', desc, re.S)
+    if m: caption = m.group(1).strip()
+    user = ""
+    m = re.search(r'instagram\.com/([A-Za-z0-9._]+)/?["\\]', page)
+    downloads = []
+    if video:
+        downloads.append({"type": "video", "format": "MP4", "label": "Download video",
+                          "quality": "Full size", "url": video})
+        if want_format in ("auto", "audio"):
+            downloads.append({"type": "audio", "format": "MP4", "label": "Download MP3 song",
+                              "quality": "Audio", "url": video})
+    elif image:
+        downloads.append({"type": "image", "format": "JPG", "label": "Download image 1",
+                          "quality": "Full size", "url": image})
+    music = ""
+    m = re.search(r'"(?:progressive_download_url|fast_start_progressive_download_url)"\s*:\s*"([^"]+)"', page)
+    if m: music = _ig_unescape(m.group(1))
+    if music and not any(d["type"] == "audio" for d in downloads):
+        downloads.append({"type": "audio", "format": "MP3", "label": "Download MP3 song",
+                          "quality": "Audio", "url": music})
+    return {"ok": True, "platform": "Instagram",
+            "kind": "images" if all(d["type"] == "image" for d in downloads if d["type"] != "audio") else "video",
+            "title": caption[:120] or "Instagram post", "caption": caption,
+            "author": user, "author_username": user, "thumbnail": image, "downloads": downloads}
+
+
 def via_instagram(url: str, want_format: str = "auto"):
     """Our own Instagram extractor, three public routes, no login:
     1) media-info API (full carousel/video), 2) embed page, 3) oEmbed thumb."""
@@ -434,6 +478,31 @@ def via_instagram(url: str, want_format: str = "auto"):
         return _accept(via_instagram_embed(url, want_format))
     except Exception as e:
         errors.append(f"embed: {e}")
+    # 2b) Crawler OG view + /media/?size=l redirect (posts the API 401s on,
+    # e.g. photo posts with music: preview crawlers still get og:image)
+    for ua in ("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+               "Twitterbot/1.0", "Discordbot/2.0"):
+        try:
+            _final, _ctype, page = _ig_fetch_as(f"https://www.instagram.com/p/{code}/", ua)
+            return _accept(parse_instagram_og(page, want_format))
+        except Exception as e:
+            errors.append(f"og: {e}")
+            break
+    if not is_reel:
+        try:
+            final, ctype, _body = _ig_fetch_as(
+                f"https://www.instagram.com/p/{code}/media/?size=l",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+            if "image" in ctype and ("cdninstagram" in final or "fbcdn" in final):
+                return {"ok": True, "platform": "Instagram", "kind": "images",
+                        "title": "Instagram post", "caption": "", "author": "",
+                        "author_username": "", "thumbnail": final,
+                        "downloads": [{"type": "image", "format": "JPG",
+                                       "label": "Download image 1", "quality": "Full size",
+                                       "url": final}]}
+            raise ValueError(f"media redirect gave {ctype or 'no type'}")
+        except Exception as e:
+            errors.append(f"media: {e}")
     # 3) oEmbed thumbnail (single image beats an error)
     try:
         data = _ig_get_json(
@@ -498,7 +567,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.4.1",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "18.5.0",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

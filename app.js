@@ -287,9 +287,13 @@ function renderResult(data) {
   function renderButtons() {
     box.innerHTML = "";
     const cur = media[idx];
-    if (cur) box.appendChild(dlBtn(
-      media.length > 1 ? `Download this ${cur.type === "video" ? "video" : "photo"}` : (cur.label || "Download"),
-      cur.url, true));
+    if (cur) {
+      const mux = cur.type === "video" && audio && audio.url !== cur.url;
+      box.appendChild(dlBtn(
+        mux ? "Download MP4 (with sound)"
+          : media.length > 1 ? `Download this ${cur.type === "video" ? "video" : "photo"}` : (cur.label || "Download"),
+        mux ? `/api/mux?v=${encodeURIComponent(cur.url)}&a=${encodeURIComponent(audio.url)}` : cur.url, true));
+    }
     if (media.length > 1) {
       const all = document.createElement("button");
       all.type = "button"; all.className = "dl-btn secondary";
@@ -322,11 +326,20 @@ function renderResult(data) {
       // together so the preview always has sound.
       const syncAudio = audio && audio.url !== cur.url ? new Audio(audio.url) : null;
       if (syncAudio) {
-        syncAudio.preload = "metadata";
-        v.addEventListener("play", () => { syncAudio.currentTime = v.currentTime; syncAudio.play().catch(() => {}); });
-        v.addEventListener("pause", () => syncAudio.pause());
-        v.addEventListener("seeked", () => { syncAudio.currentTime = v.currentTime; });
-        v.addEventListener("ended", () => syncAudio.pause());
+        syncAudio.preload = "auto"; syncAudio.load();
+        let driftTimer = null;
+        const align = () => {
+          if (Math.abs(syncAudio.currentTime - v.currentTime) > 0.18)
+            syncAudio.currentTime = v.currentTime;
+        };
+        v.addEventListener("play", () => {
+          syncAudio.currentTime = v.currentTime;
+          syncAudio.play().catch(() => {});
+          driftTimer = setInterval(align, 400);
+        });
+        v.addEventListener("pause", () => { syncAudio.pause(); clearInterval(driftTimer); });
+        v.addEventListener("seeked", align);
+        v.addEventListener("ended", () => { syncAudio.pause(); clearInterval(driftTimer); });
       }
     } else {
       const img = document.createElement("img");

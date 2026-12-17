@@ -1,4 +1,4 @@
-# ClipDrop v17.2.0 — Ready-Made Setup
+# ClipDrop v17.2.1 — Ready-Made Setup
 
 No engine deployment and no environment variables needed. The media engine
 (yt-dlp + gallery-dl) is built into the same Vercel deployment at
@@ -15,11 +15,11 @@ GitHub rejects bot commits that create/update workflow files, which is
 what broke the v17 upload (ci.yml). The existing unzip workflow in the
 repo stays as-is.
 1. Open https://github.com/J4K-iTeach/ClipDrop
-2. **Add file → Upload files**, upload `clipdrop-v17.2.0-full-src.zip`
+2. **Add file → Upload files**, upload `clipdrop-v17.2.1-full-src.zip`
 3. **Commit changes**. The unzip workflow extracts it and Vercel redeploys
    (Vercel auto-installs `requirements.txt` for the built-in engine).
 4. Check https://clipdrop-ten-sage.vercel.app/api/v1/health — `release`
-   must say `17.2.0` and `builtin_engine` must say `connected`.
+   must say `17.2.1` and `builtin_engine` must say `connected`.
 5. Test one public link each: Facebook reel, Instagram reel/photo,
    YouTube short, X video, Pinterest pin, Reddit post.
 
@@ -31,6 +31,6 @@ repo stays as-is.
 - Cobalt second engine: set `COBALT_API_URL` (tried first when set).
 - Lock the public API: set `CLIPDROP_API_KEYS` in Vercel.
 - Fix repo topics: `tiktok-downloader`, `video-downloader`.
-- Publish a GitHub release tagged `v17.2.0`.
+- Publish a GitHub release tagged `v17.2.1`.
 
 Powered by J4K iTeach, Inc. · MIT License

@@ -187,12 +187,26 @@ def _ig_fetch(url: str) -> str:
 def _ig_unescape(u: str) -> str:
     return _html.unescape(u).replace("\\/", "/").replace("\u0026", "&").replace("\\u0026", "&")
 
+def _ig_normalize_page(page: str) -> str:
+    # Embed pages carry JSON with escaped quotes/slashes; normalize first
+    # so the field regexes below match both plain and escaped forms.
+    page = _html.unescape(page)
+    page = page.replace('\\"', '"').replace("\\/", "/")
+    page = page.replace("\u0026", "&").replace("\\u0026", "&")
+    return page
+
 def parse_instagram_embed(page: str, want_format: str = "auto"):
+    page = _ig_normalize_page(page)
     videos, images = [], []
     def add(bucket, u):
         u = _ig_unescape(u)
         # same media file with different CDN query params = one download
         key = u.split("?")[0].rsplit("/", 1)[-1]
+        # static.cdninstagram.com = IG logo/sprites, t51.2885-19 = profile
+        # pics. Those are NOT post media; counting them fakes a success.
+        if ("static.cdninstagram.com" in u or "/rsrc.php" in u
+                or "t51.2885-19" in u or "sprite" in u.lower()):
+            return
         if u.startswith("http") and all(key != b.split("?")[0].rsplit("/", 1)[-1] for b in bucket):
             bucket.append(u)
     for m in re.finditer(r'"video_url"\s*:\s*"([^"]+)"', page): add(videos, m.group(1))
@@ -200,6 +214,13 @@ def parse_instagram_embed(page: str, want_format: str = "auto"):
     for m in re.finditer(r'"display_url"\s*:\s*"([^"]+)"', page): add(images, m.group(1))
     for m in re.finditer(r'property="og:image"[^>]*content="([^"]+)"', page): add(images, m.group(1))
     for m in re.finditer(r'"thumbnail_src"\s*:\s*"([^"]+)"', page): add(images, m.group(1))
+    for m in re.finditer(r'"src"\s*:\s*"(https:[^"]+?\.(?:jpg|jpeg|webp)[^"]*)"', page): add(images, m.group(1))
+    for m in re.finditer(r'<img[^>]+src="(https:[^"]+)"', page):
+        if "cdninstagram" in m.group(1) or "fbcdn" in m.group(1): add(images, m.group(1))
+    for m in re.finditer(r'srcset="([^"]+)"', page):
+        cands = [c.strip().split(" ")[0] for c in m.group(1).split(",") if c.strip()]
+        for c in cands[-1:]:  # largest candidate only
+            if "cdninstagram" in c or "fbcdn" in c: add(images, c)
     # CDN media URLs embedded anywhere else in the page
     for m in re.finditer(r'https:[^"\\ ]+?\.(?:mp4|jpg|jpeg|webp)(?:\?[^"\\ ]*)?', page):
         u = _ig_unescape(m.group(0))
@@ -282,7 +303,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.2.0",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.2.1",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

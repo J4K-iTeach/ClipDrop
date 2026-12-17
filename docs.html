@@ -155,11 +155,16 @@ if data["ok"]:
   </ul>
 </main>
 
-<footer>
-  <img src="/assets/clipdrop-logo-v8.png" alt="" width="30" height="30">
-  <p>ClipDrop API v1 — download only content you own or have permission to save.</p>
+<footer class="site-footer"><div class="footer-inner">
+  <div class="footer-brand">
+    <img src="/assets/clipdrop-logo-v8.png" alt="" width="44" height="44">
+    <p><strong>ClipDrop</strong> API v1 — download only content you own or have permission to save.</p>
+  </div>
+  <nav class="footer-links">
+    <a href="/">Home</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/dmca.html">DMCA</a><a href="https://github.com/J4K-iTeach/ClipDrop">GitHub</a>
+  </nav>
   <p class="powered-by">Powered by <strong>J4K iTeach, Inc.</strong></p>
-</footer>
+</div></footer>
 <script>document.getElementById("theme-btn")?.addEventListener("click",()=>{const c=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");const n=c==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("clipdrop-theme",n)}catch(e){}});</script>
 </body>
 </html>

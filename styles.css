@@ -772,3 +772,39 @@ html[data-theme="light"] body{background:
   .theme-knob{transform:translateX(22px)}
   html[data-theme="light"] .theme-knob{transform:translateX(0)}
 }
+
+/* v12.5: API Docs bottom design — gradient footer container + styled tables */
+.docs h2{position:relative;margin-top:44px}
+.docs h2::after{content:"";display:block;width:56px;height:4px;border-radius:999px;margin-top:10px;
+  background:linear-gradient(90deg,#6d28d9,#0a84ff)}
+.docs .table-wrap{border:1px solid #ddd3fb;border-radius:16px;overflow:hidden;
+  box-shadow:0 12px 34px rgba(80,50,180,.10);margin:16px 0}
+.docs table{width:100%;border-collapse:collapse;background:#ffffff}
+.docs th{background:linear-gradient(120deg,#6d28d9,#0a84ff);color:#ffffff;text-align:left;padding:12px 14px}
+.docs td{padding:11px 14px;border-top:1px solid #ece9f7;vertical-align:top}
+.docs tr:nth-child(even) td{background:#f7f5ff}
+.docs pre{background:linear-gradient(180deg,#1b1740,#14122a);color:#e9e5ff;
+  border:1px solid #352d6b;border-radius:16px}
+@media(prefers-color-scheme:dark){
+  .docs table{background:#17142f}
+  .docs td{border-top-color:#2c2660}
+  .docs tr:nth-child(even) td{background:#1d1940}
+  .docs .table-wrap{border-color:#453a8f}
+}
+html[data-theme="dark"] .docs table{background:#17142f}
+html[data-theme="dark"] .docs td{border-top-color:#2c2660}
+html[data-theme="dark"] .docs tr:nth-child(even) td{background:#1d1940}
+html[data-theme="dark"] .docs .table-wrap{border-color:#453a8f}
+html[data-theme="light"] .docs table{background:#ffffff}
+html[data-theme="light"] .docs td{border-top-color:#ece9f7}
+html[data-theme="light"] .docs tr:nth-child(even) td{background:#f7f5ff}
+.footer-inner{max-width:980px;margin:0 auto}
+
+/* v12.5.1: docs tables/code/last-section fixes from live review */
+.docs table{table-layout:auto}
+.docs td:first-child,.docs th:first-child{min-width:150px;overflow-wrap:normal;word-break:normal}
+.docs td code{overflow-wrap:anywhere}
+.docs pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}
+.docs ul{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:18px 18px 18px 38px;box-shadow:0 12px 34px rgba(80,50,180,.08)}
+.docs li{margin:8px 0}

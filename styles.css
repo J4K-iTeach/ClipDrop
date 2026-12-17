@@ -403,3 +403,56 @@ html[data-theme="dark"] .docs td code,html[data-theme="dark"] .docs p code,html[
 footer:not(.site-footer){max-width:none;margin-top:90px;padding:34px 20px calc(30px + env(safe-area-inset-bottom));
   background:linear-gradient(120deg,#6d28d9,#0a84ff);color:#fff}
 footer:not(.site-footer) .powered-by{color:rgba(255,255,255,.9)}
+
+/* v10: UI 40 Blob Organic — system theme only (no toggle).
+   Light device = light site, dark device = dark site, same layout.
+   Header has no container: plain ClipDrop + API Docs like the mockup. */
+:root{color-scheme:light}
+body::before{
+  background:
+    radial-gradient(560px 560px at 92% 4%,#ede9fe 0 58%,transparent 72%),
+    radial-gradient(480px 480px at -6% 38%,#dbeafe 0 58%,transparent 72%),
+    radial-gradient(620px 620px at 96% 88%,#ede9fe 0 58%,transparent 72%),
+    #ffffff;
+}
+.nav{background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav-cta{background:transparent;color:var(--violet);box-shadow:none;padding:9px 4px}
+.nav-cta:hover{text-decoration:underline}
+.site-footer{background:transparent;color:var(--muted);margin-top:70px}
+.site-footer::before{display:none}
+.footer-brand p,.footer-note{color:var(--muted)}
+.footer-brand em{color:var(--violet)}
+.footer-links span,.footer-links a{border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.footer-links a{color:var(--violet)}
+.powered-by{color:var(--muted)}
+.powered-by strong{color:var(--violet)}
+footer:not(.site-footer){background:transparent;color:var(--muted)}
+footer:not(.site-footer) .powered-by{color:var(--muted)}
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#0d0b20; --bg-2:#0d0b20;
+    --surface:#17142f; --surface-solid:#17142f; --surface-2:#211c42;
+    --border:rgba(255,255,255,.10);
+    --text:#ffffff; --muted:#a8a2c8; --muted-2:#7d76a3;
+    --purple:#a78bfa;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  html{background:#0d0b20}
+  body::before{
+    background:
+      radial-gradient(560px 560px at 92% 4%,rgba(109,40,217,.34) 0 58%,transparent 72%),
+      radial-gradient(480px 480px at -6% 38%,rgba(10,132,255,.24) 0 58%,transparent 72%),
+      radial-gradient(620px 620px at 96% 88%,rgba(109,40,217,.30) 0 58%,transparent 72%),
+      #0d0b20;
+  }
+  .brand em,.grad,.footer-brand em,.powered-by strong,.footer-links a,.nav-cta{color:#a78bfa}
+  .badge{background:#2a2154;color:#c4b5fd}
+  .input-row{background:#100d28}
+  .api-card{background:var(--surface)}
+  .docs td code,.docs p code,.docs li code{color:#c4b5fd}
+  .error-box{background:rgba(255,69,58,.13);color:#ffb3ad;border-color:rgba(255,69,58,.5)}
+  .result-speed{color:#7ee2a0}
+  pre{background:#070714}
+}
+.nav{position:relative}

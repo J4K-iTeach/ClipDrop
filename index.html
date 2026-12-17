@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0b20">
 <title>ClipDrop — Social Media Downloader | Videos | Images | MP3</title>
 <meta name="description" content="Paste a public link, preview, and save video, images or MP3 from TikTok, Instagram, Facebook, YouTube, X and 60+ more platforms. Free, no sign-up.">
 <meta property="og:title" content="ClipDrop — Every social media download. One drop.">
@@ -15,7 +16,6 @@
 <link rel="apple-touch-icon" href="/assets/clipdrop-logo-v8.png">
 <link rel="preload" as="image" href="/assets/clipdrop-logo-v8.png">
 <link rel="stylesheet" href="/styles.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("clipdrop-theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body>
 <header class="nav"><div class="nav-inner">
@@ -29,9 +29,6 @@
     <a href="#api">API</a>
     <a href="#faq">FAQ</a>
   </nav>
-  <button id="theme-btn" class="theme-btn" aria-label="Toggle light or dark mode" title="Light / Dark">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
-  </button>
   <a class="nav-cta" href="/docs.html">API Docs</a>
 </div></header>
 

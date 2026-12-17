@@ -283,12 +283,6 @@ $("chip-row").addEventListener("click", (e) => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-/* Light / dark theme (iOS style) */
-$("theme-btn")?.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem("clipdrop-theme", next);
-});
 
 /* Platform search + media filter */
 let activeFilter = "all";

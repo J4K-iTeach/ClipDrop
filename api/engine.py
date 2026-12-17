@@ -168,6 +168,80 @@ def via_gallery_dl(url: str):
         "downloads": downloads,
     }
 
+
+# --- Instagram public-post extractor (our own, no login) ---
+# yt-dlp/gallery-dl usually hit Instagram's login wall from datacenter IPs.
+# The public embed page for a post still carries the media URLs, so parse
+# those directly. Public posts only; private posts return nothing here.
+import html as _html
+import urllib.request as _urlreq
+
+def _ig_fetch(url: str) -> str:
+    req = _urlreq.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    })
+    with _urlreq.urlopen(req, timeout=12) as res:
+        return res.read(2_000_000).decode("utf-8", "ignore")
+
+def _ig_unescape(u: str) -> str:
+    return _html.unescape(u).replace("\\/", "/").replace("\u0026", "&").replace("\\u0026", "&")
+
+def parse_instagram_embed(page: str, want_format: str = "auto"):
+    videos, images = [], []
+    def add(bucket, u):
+        u = _ig_unescape(u)
+        # same media file with different CDN query params = one download
+        key = u.split("?")[0].rsplit("/", 1)[-1]
+        if u.startswith("http") and all(key != b.split("?")[0].rsplit("/", 1)[-1] for b in bucket):
+            bucket.append(u)
+    for m in re.finditer(r'"video_url"\s*:\s*"([^"]+)"', page): add(videos, m.group(1))
+    for m in re.finditer(r'property="og:video"[^>]*content="([^"]+)"', page): add(videos, m.group(1))
+    for m in re.finditer(r'"display_url"\s*:\s*"([^"]+)"', page): add(images, m.group(1))
+    for m in re.finditer(r'property="og:image"[^>]*content="([^"]+)"', page): add(images, m.group(1))
+    for m in re.finditer(r'"thumbnail_src"\s*:\s*"([^"]+)"', page): add(images, m.group(1))
+    # CDN media URLs embedded anywhere else in the page
+    for m in re.finditer(r'https:[^"\\ ]+?\.(?:mp4|jpg|jpeg|webp)(?:\?[^"\\ ]*)?', page):
+        u = _ig_unescape(m.group(0))
+        if "cdninstagram" in u or "fbcdn" in u:
+            add(videos if ".mp4" in u else images, u)
+    downloads = []
+    for u in videos[:3]:
+        downloads.append({"type": "video", "format": "MP4", "label": "Download video",
+                          "quality": "Full size", "url": u})
+    if want_format == "audio" and videos:
+        downloads.append({"type": "audio", "format": "MP4", "label": "Download audio only",
+                          "quality": "Audio", "url": videos[0]})
+    # og:image/thumbnail duplicates the first display image; keep unique media,
+    # drop tiny profile pics by preferring display_url-sized entries first.
+    for i, u in enumerate(images[:20]):
+        if any(u == d["url"] for d in downloads): continue
+        downloads.append({"type": "image", "format": "JPG",
+                          "label": f"Download image {i+1}", "quality": "Full size", "url": u})
+    if not downloads:
+        raise ValueError("Instagram embed carried no media (private or blocked post).")
+    user = re.search(r'"username"\s*:\s*"([^"]+)"', page)
+    kind = "images" if all(d["type"] == "image" for d in downloads) else "video"
+    return {"ok": True, "platform": "Instagram", "kind": kind,
+            "title": "Instagram post", "author": user.group(1) if user else "",
+            "author_username": user.group(1) if user else "",
+            "thumbnail": images[0] if images else "", "downloads": downloads}
+
+def via_instagram_embed(url: str, want_format: str = "auto"):
+    m = re.search(r"instagram\.com/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)", url)
+    if not m:
+        raise ValueError("Not an Instagram post/reel link.")
+    code = m.group(1)
+    last = None
+    for suffix in ("embed/captioned/", "embed/"):
+        try:
+            return parse_instagram_embed(
+                _ig_fetch(f"https://www.instagram.com/p/{code}/{suffix}"), want_format)
+        except Exception as e:
+            last = e
+    raise last or ValueError("Instagram embed failed.")
+
+
 def handle(payload: dict):
     url = str(payload.get("url") or "").strip()
     want = str(payload.get("format") or "auto").lower()
@@ -178,10 +252,15 @@ def handle(payload: dict):
     if parsed.scheme not in ("http", "https") or not host_is_public(parsed.hostname or ""):
         return 400, {"ok": False, "code": "invalid_url", "message": "Only public http/https links are supported."}
     errors = []
-    order = ["gallery", "ytdlp"] if want == "images" else ["ytdlp", "gallery"]
+    if "instagram.com" in (parsed.hostname or ""):
+        order = ["instagram", "ytdlp", "gallery"]
+    else:
+        order = ["gallery", "ytdlp"] if want == "images" else ["ytdlp", "gallery"]
     for engine in order:
         try:
-            result = via_gallery_dl(url) if engine == "gallery" else via_ytdlp(url, want, quality)
+            result = (via_instagram_embed(url, want) if engine == "instagram"
+                      else via_gallery_dl(url) if engine == "gallery"
+                      else via_ytdlp(url, want, quality))
             return 200, result
         except Exception as e:  # try the other engine before giving up
             errors.append(str(e)[:300])
@@ -203,7 +282,7 @@ class handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.1.0",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine", "version": "17.2.0",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):

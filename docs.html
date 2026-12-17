@@ -9,6 +9,7 @@
 <meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 70 platforms with one JSON endpoint.">
 <link rel="icon" type="image/png" href="/assets/clipdrop-logo-v8.png">
 <link rel="stylesheet" href="/styles.css">
+<script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="nav"><div class="nav-inner">
@@ -21,7 +22,13 @@
     <a href="/#how">How it works</a>
     <a href="/#faq">FAQ</a>
   </nav>
-    <a class="nav-cta" href="/">Downloader</a>
+    <button id="theme-btn" class="theme-btn" aria-label="Toggle light or dark mode" title="Light / Dark">
+    <span class="theme-knob">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.4" fill="currentColor" stroke="none"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a.7.7 0 0 0-.9-.9 10.2 10.2 0 1 0 12.8 12.8.7.7 0 0 0-.9-.9Z"/><path d="M18.6 3.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+    </span>
+  </button>
+  <a class="nav-cta" href="/">Downloader</a>
 </div></header>
 
 <main class="docs">
@@ -153,5 +160,6 @@ if data["ok"]:
   <p>ClipDrop API v1 — download only content you own or have permission to save.</p>
   <p class="powered-by">Powered by <strong>J4K iTeach, Inc.</strong></p>
 </footer>
+<script>document.getElementById("theme-btn")?.addEventListener("click",()=>{const c=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");const n=c==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("clipdrop-theme",n)}catch(e){}});</script>
 </body>
 </html>

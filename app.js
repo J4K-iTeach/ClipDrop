@@ -317,3 +317,13 @@ $("show-all-btn")?.addEventListener("click", () => {
   applyPlatformFilter();
 });
 applyPlatformFilter();
+
+/* Light / dark toggle: sun icon in dark mode, moon icon in light mode.
+   Default follows the device system theme. */
+$("theme-btn")?.addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("clipdrop-theme", next); } catch (e) {}
+});

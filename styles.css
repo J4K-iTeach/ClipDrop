@@ -456,3 +456,177 @@ footer:not(.site-footer) .powered-by{color:var(--muted)}
   pre{background:#070714}
 }
 .nav{position:relative}
+
+/* v10.0.1 fix: header container back, blob background clearly visible */
+.nav{position:sticky;top:0;background:rgba(255,255,255,.92);border-bottom:1px solid var(--border)}
+.nav-cta{background:var(--violet);color:#fff;padding:9px 17px;border-radius:999px}
+body::before{
+  background:
+    radial-gradient(520px 520px at 94% 2%,#ddd6fe 0 55%,rgba(221,214,254,0) 74%),
+    radial-gradient(460px 460px at -8% 36%,#bfdbfe 0 55%,rgba(191,219,254,0) 74%),
+    radial-gradient(600px 600px at 98% 90%,#ddd6fe 0 55%,rgba(221,214,254,0) 74%),
+    #ffffff;
+}
+@media(prefers-color-scheme:dark){
+  .nav{background:rgba(13,11,32,.92)}
+  .nav-cta{background:var(--violet);color:#fff}
+  body::before{
+    background:
+      radial-gradient(520px 520px at 94% 2%,rgba(124,58,237,.55) 0 55%,rgba(124,58,237,0) 74%),
+      radial-gradient(460px 460px at -8% 36%,rgba(10,132,255,.42) 0 55%,rgba(10,132,255,0) 74%),
+      radial-gradient(600px 600px at 98% 90%,rgba(124,58,237,.48) 0 55%,rgba(124,58,237,0) 74%),
+      #0d0b20;
+  }
+}
+
+/* v11: UI 66 Aurora Drop — most professional structure.
+   Aurora violet-blue hero (logo colors), white paste card, clean white body,
+   header container included, system theme only. */
+body{position:relative;background:#ffffff}
+body::before{
+  position:absolute;inset:0 0 auto 0;height:780px;z-index:-1;pointer-events:none;transform:none;
+  background:
+    radial-gradient(620px 460px at 12% 0%,rgba(167,139,250,.85),transparent 65%),
+    radial-gradient(680px 500px at 92% 8%,rgba(56,189,248,.80),transparent 65%),
+    linear-gradient(120deg,#6d28d9,#0a84ff);
+}
+.hero{padding:54px 0 26px}
+.hero .badge{background:rgba(255,255,255,.20);color:#ffffff}
+.hero h1{color:#ffffff}
+.hero .grad{color:#ffffff}
+.hero .sub{color:rgba(240,238,255,.92)}
+.paste-card{box-shadow:0 24px 60px rgba(60,30,160,.28)}
+.fetch-btn,.nav-cta,.pill.active,.fpill.active,.dl-btn{background:linear-gradient(120deg,#6d28d9,#0a84ff)}
+.trust-row{color:rgba(255,255,255,.92)}
+.chip{background:#ffffff}
+@media(prefers-color-scheme:dark){
+  body{background:#0d0b20}
+  .chip{background:var(--surface)}
+  .paste-card{box-shadow:0 24px 60px rgba(0,0,0,.45)}
+}
+@media(max-width:560px){
+  body::before{height:860px}
+  .hero{padding-top:38px}
+}
+
+/* v11.1 props: bubbles in hero, wave footer */
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 8% 22%,transparent 0 17px,rgba(255,255,255,.55) 18px 20px,transparent 21px),
+    radial-gradient(circle at 92% 16%,transparent 0 12px,rgba(255,255,255,.55) 13px 15px,transparent 16px),
+    radial-gradient(circle at 84% 62%,transparent 0 22px,rgba(255,255,255,.45) 23px 25px,transparent 26px),
+    radial-gradient(circle at 14% 78%,transparent 0 10px,rgba(255,255,255,.50) 11px 13px,transparent 14px),
+    radial-gradient(circle at 68% 8%,transparent 0 8px,rgba(255,255,255,.55) 9px 11px,transparent 12px)}
+.site-footer{position:relative;margin-top:110px;color:#fff;background:linear-gradient(120deg,#6d28d9,#0a84ff)}
+.site-footer::before{content:"";display:block;position:absolute;left:0;right:0;top:-69px;height:70px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0,70 L0,42 C240,4 480,66 720,38 C960,10 1200,58 1440,26 L1440,70 Z' fill='%236d28d9'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.footer-brand p,.footer-note{color:rgba(255,255,255,.88)}
+.footer-brand em,.powered-by strong{color:#fff}
+.footer-links span,.footer-links a{border:1px solid rgba(255,255,255,.45);color:#fff;background:transparent}
+.powered-by{color:rgba(255,255,255,.92)}
+
+/* v12: light/dark toggle with sun + moon icons.
+   Default = device system theme; toggle overrides and is remembered. */
+.theme-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;flex:none}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .icon-sun{display:none}
+@media(prefers-color-scheme:dark){
+  .theme-btn .icon-sun{display:block}
+  .theme-btn .icon-moon{display:none}
+}
+html[data-theme="dark"] .theme-btn .icon-sun{display:block}
+html[data-theme="dark"] .theme-btn .icon-moon{display:none}
+html[data-theme="light"] .theme-btn .icon-sun{display:none}
+html[data-theme="light"] .theme-btn .icon-moon{display:block}
+html[data-theme="dark"]{
+  --bg:#0d0b20; --bg-2:#0d0b20;
+  --surface:#17142f; --surface-solid:#17142f; --surface-2:#211c42;
+  --border:rgba(255,255,255,.10);
+  --text:#ffffff; --muted:#a8a2c8; --muted-2:#7d76a3; --purple:#a78bfa;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  background:#0d0b20;color-scheme:dark;
+}
+html[data-theme="dark"] body{background:#0d0b20}
+html[data-theme="dark"] .nav{background:rgba(13,11,32,.92)}
+html[data-theme="dark"] .badge{background:#2a2154;color:#c4b5fd}
+html[data-theme="dark"] .input-row{background:#100d28}
+html[data-theme="dark"] .chip{background:var(--surface)}
+html[data-theme="light"]{
+  --bg:#ffffff; --bg-2:#ffffff;
+  --surface:#ffffff; --surface-solid:#ffffff; --surface-2:#f1f0f8;
+  --border:#e2e0ee; --text:#1a182b; --muted:#68647a; --muted-2:#9893ad; --purple:#6d28d9;
+  --shadow:0 10px 30px rgba(80,50,180,.10);
+  background:#ffffff;color-scheme:light;
+}
+html[data-theme="light"] body{background:#ffffff}
+html[data-theme="light"] .nav{background:rgba(255,255,255,.92)}
+
+/* v12: UI 72 Clean Paper Pro + violet-blue droplet theme.
+   Clean professional paper structure, soft logo-color theme tints,
+   light/dark toggle (moon/sun icons), system theme by default. */
+body{background:#f8f8fa}
+body::before{
+  position:absolute;inset:0 0 auto 0;height:920px;z-index:-1;pointer-events:none;transform:none;
+  background:
+    radial-gradient(560px 420px at 6% 0%,rgba(167,139,250,.38),transparent 65%),
+    radial-gradient(620px 460px at 96% 4%,rgba(56,189,248,.32),transparent 65%),
+    linear-gradient(180deg,#f1efff,#f8f8fa 78%);
+}
+.hero{padding:46px 0 22px}
+.hero::before{display:none}
+.hero .badge{background:#ede9fe;color:#5b21b6}
+.hero h1{color:var(--text)}
+.hero .grad{color:#6d28d9}
+.hero .sub{color:var(--muted)}
+.trust-row{color:var(--muted)}
+.paste-card{box-shadow:0 16px 44px rgba(80,50,180,.14)}
+.site-footer{margin-top:70px;background:transparent;color:var(--muted)}
+.site-footer::before{display:none}
+.footer-brand p,.footer-note{color:var(--muted)}
+.footer-brand em,.powered-by strong{color:#6d28d9}
+.footer-links span,.footer-links a{border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.footer-links a{color:#6d28d9}
+.powered-by{color:var(--muted)}
+@media(prefers-color-scheme:dark){
+  body{background:#0d0b20}
+  body::before{background:
+    radial-gradient(560px 420px at 6% 0%,rgba(124,58,237,.42),transparent 65%),
+    radial-gradient(620px 460px at 96% 4%,rgba(10,132,255,.34),transparent 65%),
+    linear-gradient(180deg,#171233,#0d0b20 78%)}
+  .hero .badge{background:#2a2154;color:#c4b5fd}
+  .hero .grad,.footer-brand em,.powered-by strong,.footer-links a{color:#a78bfa}
+}
+html[data-theme="dark"] body{background:#0d0b20}
+html[data-theme="dark"] body::before{background:
+  radial-gradient(560px 420px at 6% 0%,rgba(124,58,237,.42),transparent 65%),
+  radial-gradient(620px 460px at 96% 4%,rgba(10,132,255,.34),transparent 65%),
+  linear-gradient(180deg,#171233,#0d0b20 78%)}
+html[data-theme="dark"] .hero .badge{background:#2a2154;color:#c4b5fd}
+html[data-theme="dark"] .hero .grad,html[data-theme="dark"] .footer-brand em,
+html[data-theme="dark"] .powered-by strong,html[data-theme="dark"] .footer-links a{color:#a78bfa}
+html[data-theme="light"] body{background:#f8f8fa}
+html[data-theme="light"] body::before{background:
+  radial-gradient(560px 420px at 6% 0%,rgba(167,139,250,.38),transparent 65%),
+  radial-gradient(620px 460px at 96% 4%,rgba(56,189,248,.32),transparent 65%),
+  linear-gradient(180deg,#f1efff,#f8f8fa 78%)}
+
+/* v12.1: fancy theme switch — gradient pill, sliding knob,
+   detailed sun (rays) in dark mode, crescent + star in light mode. */
+.theme-btn{position:relative;width:58px;height:34px;border-radius:999px;border:0;padding:3px;
+  background:linear-gradient(120deg,#c4b5fd,#93c5fd);cursor:pointer;flex:none;
+  box-shadow:inset 0 1px 4px rgba(60,30,160,.35);transition:background .25s ease}
+.theme-knob{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;
+  background:#ffffff;color:#6d28d9;box-shadow:0 2px 8px rgba(60,30,160,.35);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),background .25s ease,color .25s ease}
+.theme-btn svg{width:18px;height:18px}
+.theme-btn:active{transform:scale(.96)}
+@media(prefers-color-scheme:dark){
+  .theme-btn{background:linear-gradient(120deg,#6d28d9,#0a84ff)}
+  .theme-knob{transform:translateX(24px);background:#171233;color:#facc15}
+}
+html[data-theme="dark"] .theme-btn{background:linear-gradient(120deg,#6d28d9,#0a84ff)}
+html[data-theme="dark"] .theme-knob{transform:translateX(24px);background:#171233;color:#facc15}
+html[data-theme="light"] .theme-btn{background:linear-gradient(120deg,#c4b5fd,#93c5fd)}
+html[data-theme="light"] .theme-knob{transform:translateX(0);background:#ffffff;color:#6d28d9}

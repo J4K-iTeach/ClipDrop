@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b0a1a">
+<meta name="theme-color" content="#ffffff">
 <title>ClipDrop API — Developer Documentation</title>
-<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 1,200+ sites with one JSON endpoint.">
-<link rel="icon" type="image/png" href="/assets/clipdrop-logo.png">
+<meta name="description" content="Use the ClipDrop API in your own app, bot or website: download video, images and MP3 from 70 platforms with one JSON endpoint.">
+<link rel="icon" type="image/png" href="/assets/clipdrop-logo-v8.png">
 <link rel="stylesheet" href="/styles.css">
-<script>try{var t=localStorage.getItem("clipdrop-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("clipdrop-theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body>
 <header class="nav"><div class="nav-inner">
   <a class="brand" href="/">
-    <img src="/assets/clipdrop-logo.png" alt="ClipDrop logo" width="42" height="42">
+    <img src="/assets/clipdrop-logo-v8.png" alt="ClipDrop logo" width="42" height="42">
     <span>Clip<em>Drop</em></span>
   </a>
   <nav class="nav-links">
@@ -28,7 +28,7 @@
 </div></header>
 
 <main class="docs">
-  <p class="badge">Developer API · v1</p>
+  <p class="badge">Developer API | v1</p>
   <h1>ClipDrop API</h1>
   <p>One endpoint turns any public social media link into direct download URLs — video (MP4, no watermark where the source provides a clean file), images (full size), and audio (MP3). Use it in your app, Telegram/Discord bot, or website. CORS is enabled, so browser calls work too.</p>
 
@@ -61,9 +61,9 @@
   "duration_seconds": 34,
   "downloads": [
     { "type": "video", "format": "MP4", "label": "Download HD — no watermark",
-      "quality": "HD · 8.4 MB", "url": "https://…/video-hd.mp4" },
+      "quality": "HD | 8.4 MB", "url": "https://…/video-hd.mp4" },
     { "type": "video", "format": "MP4", "label": "Download — no watermark",
-      "quality": "SD · 3.1 MB", "url": "https://…/video.mp4" },
+      "quality": "SD | 3.1 MB", "url": "https://…/video.mp4" },
     { "type": "audio", "format": "MP3", "label": "Download audio only",
       "quality": "MP3", "url": "https://…/audio.mp3" }
   ]
@@ -96,19 +96,19 @@ if data["ok"]:
 
   <h2>Other endpoints</h2>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/platforms</code></div>
-  <p>The 40 featured platforms with domains and media types, plus total_supported_sites (1,204) and a link to the full site list at /assets/sites.json.</p>
+  <p>All 70 supported platforms with their domains and media types (video, images, audio).</p>
   <div class="endpoint"><span class="method get">GET</span><code>/api/v1/health</code></div>
-  <p>Service status and which providers are connected (TikTok, direct files, Cobalt featured platforms, universal 1,200+ site engine).</p>
+  <p>Service status and which providers are connected (TikTok, direct files, Cobalt, media engine).</p>
 
   <h2>Supported platforms</h2>
-  <p>40 featured platforms (TikTok works immediately) plus a universal engine covering <strong>1,204 sites</strong> in total. The full searchable list is at <code>/assets/sites.json</code>. Unknown domains are still attempted through the universal engine's generic extractor.</p>
-  <p>Provider chain, in order: TikTok native → direct files → Cobalt (featured platforms) → universal yt-dlp + gallery-dl engine (1,200+ sites), with automatic fallback between the last two. If you are the owner and requests return <code>provider_not_configured</code>, connect the engines first — steps are in the project README and <code>ytdlp-service/README.md</code>.</p>
+  <p><strong>70 platforms</strong> — TikTok works immediately; the other 69 turn on when the owner connects the download engines. The full list with icons is on the <a href="/#platforms">homepage</a>, or call <code>/api/v1/platforms</code>. Every platform returns what it offers: reels and videos, photos and carousels, GIFs, and MP3 audio where available.</p>
+  <p>Provider chain, in order: TikTok native → direct files → Cobalt → media engine (yt-dlp + gallery-dl), with automatic fallback between the last two. If you are the owner and requests return <code>provider_not_configured</code>, connect an engine first — steps are in the project README and <code>ytdlp-service/README.md</code>.</p>
   <h3>Engine analysis (for owners)</h3>
   <div class="table-wrap"><table>
     <tr><th>Engine</th><th>Covers</th><th>Strength</th><th>Limit</th></tr>
     <tr><td>TikWM (built in)</td><td>TikTok</td><td>HD no-watermark, slideshows, MP3, zero setup</td><td>TikTok only; third-party uptime</td></tr>
-    <tr><td>Cobalt (self-hosted)</td><td>~20 featured platforms</td><td>Clean single-file downloads, picker carousels</td><td>Small platform list</td></tr>
-    <tr><td>yt-dlp (included service)</td><td>1,204 sites</td><td>The long tail: news, sports, education, broadcasters</td><td>Needs its own host; sites break between updates</td></tr>
+    <tr><td>Cobalt (self-hosted)</td><td>Major platforms</td><td>Clean single-file downloads, picker carousels, MP3 conversion</td><td>Smaller platform list</td></tr>
+    <tr><td>yt-dlp (included service)</td><td>Most of the 70 platforms</td><td>Reels, videos and audio tracks, cover images</td><td>Needs its own host; extractors break between updates</td></tr>
     <tr><td>gallery-dl (same service)</td><td>Image galleries</td><td>Full-size carousels yt-dlp misses</td><td>Images only</td></tr>
   </table></div>
 
@@ -128,7 +128,7 @@ if data["ok"]:
     <tr><td>401</td><td><code>unauthorized</code></td><td>API key required but missing/invalid.</td></tr>
     <tr><td>404</td><td><code>format_not_available</code></td><td>That post has no media of the requested format.</td></tr>
     <tr><td>429</td><td><code>rate_limited</code></td><td>Over 60 requests/minute from your IP. Wait a minute and retry.</td></tr>
-    <tr><td>501</td><td><code>provider_not_configured</code></td><td>Owner has not connected Cobalt for that platform yet.</td></tr>
+    <tr><td>501</td><td><code>provider_not_configured</code></td><td>Owner has not connected a download engine for that platform yet.</td></tr>
     <tr><td>502</td><td><code>download_failed</code></td><td>Upstream fetch failed — private post, deleted post, or platform hiccup. Retry once.</td></tr>
   </table></div>
   <p>Errors always return JSON: <code>{ "ok": false, "code": "…", "message": "…" }</code>.</p>
@@ -156,8 +156,9 @@ if data["ok"]:
 </script>
 
 <footer>
-  <img src="/assets/clipdrop-logo.png" alt="" width="30" height="30">
+  <img src="/assets/clipdrop-logo-v8.png" alt="" width="30" height="30">
   <p>ClipDrop API v1 — download only content you own or have permission to save.</p>
+  <p class="powered-by">Powered by <strong>J4K iTeach, Inc.</strong></p>
 </footer>
 </body>
 </html>

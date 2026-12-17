@@ -1,44 +1,74 @@
 const PLATFORMS = [
-  { id: "tiktok",        name: "TikTok",       hosts: ["tiktok.com"],                          color: "#000000", note: "Video · Images · MP3" },
-  { id: "instagram",     name: "Instagram",    hosts: ["instagram.com"],                       color: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)", note: "Reels · Photos" },
-  { id: "facebook",      name: "Facebook",     hosts: ["facebook.com", "fb.watch"],            color: "#1877f2", note: "Reels · Videos" },
-  { id: "youtube",       name: "YouTube",      hosts: ["youtube.com", "youtu.be"],             color: "#ff0000", note: "Shorts · MP3" },
-  { id: "x",             name: "X / Twitter",  hosts: ["x.com", "twitter.com"],                color: "#000000", note: "Video · Images" },
-  { id: "pinterest",     name: "Pinterest",    hosts: ["pinterest.com", "pinterest.ph", "pin.it"], color: "#e60023", note: "Video pins · Images" },
-  { id: "reddit",        name: "Reddit",       hosts: ["reddit.com", "redd.it"],               color: "#ff4500", note: "Video · Images" },
-  { id: "snapchat",      name: "Snapchat",     hosts: ["snapchat.com"],                        color: "#c9a800", note: "Spotlight · Stories" },
-  { id: "threads",       name: "Threads",      hosts: ["threads.net", "threads.com"],          color: "#000000", note: "Video · Images" },
-  { id: "linkedin",      name: "LinkedIn",     hosts: ["linkedin.com"],                        color: "#0a66c2", note: "Videos" },
-  { id: "twitch",        name: "Twitch Clips", hosts: ["twitch.tv"],                           color: "#9146ff", note: "Clips" },
-  { id: "vimeo",         name: "Vimeo",        hosts: ["vimeo.com"],                           color: "#1ab7ea", note: "Videos" },
-  { id: "dailymotion",   name: "Dailymotion",  hosts: ["dailymotion.com", "dai.ly"],           color: "#0a0a0a", note: "Videos" },
+  { id: "tiktok",        name: "TikTok",       hosts: ["tiktok.com"],                          color: "#000000", note: "Videos | Images | MP3" },
+  { id: "instagram",     name: "Instagram",    hosts: ["instagram.com"],                       color: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)", note: "Reels | Photos | Carousels | MP3" },
+  { id: "facebook",      name: "Facebook",     hosts: ["facebook.com", "fb.watch"],            color: "#1877f2", note: "Reels | Videos | Photos | MP3" },
+  { id: "youtube",       name: "YouTube",      hosts: ["youtube.com", "youtu.be"],             color: "#ff0000", note: "Shorts | Videos | MP3 | Thumbs" },
+  { id: "x",             name: "X / Twitter",  hosts: ["x.com", "twitter.com"],                color: "#000000", note: "Videos | Images | GIF | MP3" },
+  { id: "pinterest",     name: "Pinterest",    hosts: ["pinterest.com", "pinterest.ph", "pin.it"], color: "#e60023", note: "Video pins | Images | GIF" },
+  { id: "reddit",        name: "Reddit",       hosts: ["reddit.com", "redd.it"],               color: "#ff4500", note: "Videos | Images | GIF | MP3" },
+  { id: "snapchat",      name: "Snapchat",     hosts: ["snapchat.com"],                        color: "#c9a800", note: "Spotlight | Stories | Photos" },
+  { id: "threads",       name: "Threads",      hosts: ["threads.net", "threads.com"],          color: "#000000", note: "Videos | Images | Carousels" },
+  { id: "linkedin",      name: "LinkedIn",     hosts: ["linkedin.com"],                        color: "#0a66c2", note: "Videos | Images | MP3" },
+  { id: "twitch",        name: "Twitch Clips", hosts: ["twitch.tv"],                           color: "#9146ff", note: "Clips | VOD | MP3" },
+  { id: "vimeo",         name: "Vimeo",        hosts: ["vimeo.com"],                           color: "#1ab7ea", note: "Videos | MP3" },
+  { id: "dailymotion",   name: "Dailymotion",  hosts: ["dailymotion.com", "dai.ly"],           color: "#0a0a0a", note: "Videos | MP3" },
   { id: "soundcloud",    name: "SoundCloud",   hosts: ["soundcloud.com"],                      color: "#ff5500", note: "Audio MP3" },
-  { id: "tumblr",        name: "Tumblr",       hosts: ["tumblr.com"],                          color: "#001935", note: "Video · Images · Audio" },
-  { id: "bluesky",       name: "Bluesky",      hosts: ["bsky.app"],                            color: "#0285ff", note: "Video · Images" },
-  { id: "bilibili",      name: "Bilibili",     hosts: ["bilibili.com", "b23.tv"],              color: "#00a1d6", note: "Video · MP3" },
-  { id: "vk",            name: "VK",           hosts: ["vk.com", "vkvideo.ru"],                color: "#0077ff", note: "Videos" },
+  { id: "tumblr",        name: "Tumblr",       hosts: ["tumblr.com"],                          color: "#001935", note: "Videos | Images | Audio" },
+  { id: "bluesky",       name: "Bluesky",      hosts: ["bsky.app"],                            color: "#0285ff", note: "Videos | Images | GIF" },
+  { id: "bilibili",      name: "Bilibili",     hosts: ["bilibili.com", "b23.tv"],              color: "#00a1d6", note: "Video | MP3" },
+  { id: "vk",            name: "VK",           hosts: ["vk.com", "vkvideo.ru"],                color: "#0077ff", note: "Videos | Clips | Photos" },
   { id: "loom",          name: "Loom",         hosts: ["loom.com"],                            color: "#625df5", note: "Recordings" },
   { id: "odnoklassniki", name: "OK.ru",        hosts: ["ok.ru"],                               color: "#ee8208", note: "Videos" },
-  { id: "xiaohongshu",   name: "Xiaohongshu",  hosts: ["xiaohongshu.com", "xhslink.com"],      color: "#ff2442", note: "Video · Images · Beta" },
-  { id: "rumble",        name: "Rumble",       hosts: ["rumble.com"],                          color: "#85c742", note: "Videos · Beta" },
-  { id: "kick",          name: "Kick",         hosts: ["kick.com"],                            color: "#53fc18", note: "Clips · VOD · Beta" },
-  { id: "imgur",         name: "Imgur",        hosts: ["imgur.com"],                           color: "#1bb76e", note: "Images · GIF · Beta" },
-  { id: "spotify",       name: "Spotify",      hosts: ["open.spotify.com"],                    color: "#1db954", note: "Audio · Beta" },
-  { id: "telegram",      name: "Telegram",     hosts: ["t.me", "telegram.me"],                 color: "#26a5e4", note: "Public posts · Beta" },
-  { id: "sinaweibo",     name: "Weibo",        hosts: ["weibo.com", "weibo.cn"],               color: "#e6162d", note: "Video · Images · Beta" },
-  { id: "niconico",      name: "Niconico",     hosts: ["nicovideo.jp", "nico.ms"],             color: "#231815", note: "Videos · Beta" },
-  { id: "bandcamp",      name: "Bandcamp",     hosts: ["bandcamp.com"],                        color: "#1da0c3", note: "Audio · Beta" },
-  { id: "giphy",         name: "Giphy",        hosts: ["giphy.com"],                           color: "#00ff99", note: "GIF · Beta" },
-  { id: "odysee",        name: "Odysee",       hosts: ["odysee.com"],                          color: "#ef1970", note: "Videos · Beta" },
-  { id: "kuaishou",      name: "Kwai",         hosts: ["kuaishou.com", "kwai.com"],            color: "#ff4906", note: "Videos · Beta" },
-  { id: "douyin",        name: "Douyin",       hosts: ["douyin.com", "iesdouyin.com"],         color: "#161823", note: "Video · Images · MP3 · Beta" },
+  { id: "xiaohongshu",   name: "Xiaohongshu",  hosts: ["xiaohongshu.com", "xhslink.com"],      color: "#ff2442", note: "Videos | Images | Beta" },
+  { id: "rumble",        name: "Rumble",       hosts: ["rumble.com"],                          color: "#85c742", note: "Videos | Beta" },
+  { id: "kick",          name: "Kick",         hosts: ["kick.com"],                            color: "#53fc18", note: "Clips | VOD | Beta" },
+  { id: "imgur",         name: "Imgur",        hosts: ["imgur.com"],                           color: "#1bb76e", note: "Images | GIF | Beta" },
+  { id: "spotify",       name: "Spotify",      hosts: ["open.spotify.com"],                    color: "#1db954", note: "Audio | Covers | Beta" },
+  { id: "telegram",      name: "Telegram",     hosts: ["t.me", "telegram.me"],                 color: "#26a5e4", note: "Videos | Photos | Audio | Beta" },
+  { id: "sinaweibo",     name: "Weibo",        hosts: ["weibo.com", "weibo.cn"],               color: "#e6162d", note: "Videos | Images | Beta" },
+  { id: "niconico",      name: "Niconico",     hosts: ["nicovideo.jp", "nico.ms"],             color: "#231815", note: "Videos | Beta" },
+  { id: "bandcamp",      name: "Bandcamp",     hosts: ["bandcamp.com"],                        color: "#1da0c3", note: "Audio | Beta" },
+  { id: "giphy",         name: "Giphy",        hosts: ["giphy.com"],                           color: "#00ff99", note: "GIF | Beta" },
+  { id: "odysee",        name: "Odysee",       hosts: ["odysee.com"],                          color: "#ef1970", note: "Videos | Beta" },
+  { id: "kuaishou",      name: "Kwai",         hosts: ["kuaishou.com", "kwai.com"],            color: "#ff4906", note: "Videos | Beta" },
+  { id: "douyin",        name: "Douyin",       hosts: ["douyin.com", "iesdouyin.com"],         color: "#161823", note: "Videos | Images | MP3 | Beta" },
   { id: "streamable",    name: "Streamable",   hosts: ["streamable.com"],                      color: "#0f90fa", note: "Videos" },
-  { id: "mixcloud",      name: "Mixcloud",     hosts: ["mixcloud.com"],                        color: "#5000ff", note: "Audio · Beta" },
-  { id: "ted",           name: "TED",          hosts: ["ted.com"],                             color: "#e62b1e", note: "Talks · Beta" },
-  { id: "mastodon",      name: "Mastodon",     hosts: ["mastodon.social"],                     color: "#6364ff", note: "Video · Images · Beta" },
-  { id: "capcut",        name: "CapCut",       hosts: ["capcut.com", "capcutshare.com"],       color: "#111111", note: "Templates · Beta" },
-  { id: "lemon8",        name: "Lemon8",       hosts: ["lemon8-app.com"],                      color: "#f5c518", note: "Video · Photos · Beta" },
-  { id: "peertube",      name: "PeerTube",     hosts: ["peertube.tv"],                         color: "#f1680d", note: "Videos · Beta" },
+  { id: "mixcloud",      name: "Mixcloud",     hosts: ["mixcloud.com"],                        color: "#5000ff", note: "Audio | Beta" },
+  { id: "ted",           name: "TED",          hosts: ["ted.com"],                             color: "#e62b1e", note: "Talks | Beta" },
+  { id: "mastodon",      name: "Mastodon",     hosts: ["mastodon.social"],                     color: "#6364ff", note: "Videos | Images | Beta" },
+  { id: "capcut",        name: "CapCut",       hosts: ["capcut.com", "capcutshare.com"],       color: "#111111", note: "Templates | Beta" },
+  { id: "lemon8",        name: "Lemon8",       hosts: ["lemon8-app.com"],                      color: "#f5c518", note: "Videos | Photos | Beta" },
+  { id: "peertube",      name: "PeerTube",     hosts: ["peertube.tv"],                         color: "#f1680d", note: "Videos | Beta" },
+  { id: "whatsapp", name: "WhatsApp", hosts: ["whatsapp.com"], color: "#25d366", note: "Status | Videos | Photos | Beta" },
+  { id: "discord", name: "Discord", hosts: ["discord.com"], color: "#5865f2", note: "Videos | Images | GIF | Beta" },
+  { id: "signal", name: "Signal", hosts: ["signal.org"], color: "#3a76f0", note: "Public links | Beta" },
+  { id: "9gag", name: "9GAG", hosts: ["9gag.com"], color: "#111111", note: "Video | GIF | Images" },
+  { id: "vsco", name: "VSCO", hosts: ["vsco.co"], color: "#111111", note: "Photos | Video | Beta" },
+  { id: "flickr", name: "Flickr", hosts: ["flickr.com"], color: "#0063dc", note: "Photos | Video | Beta" },
+  { id: "behance", name: "Behance", hosts: ["behance.net"], color: "#1769ff", note: "Images | Video | Beta" },
+  { id: "medium", name: "Medium", hosts: ["medium.com"], color: "#111111", note: "Images | Audio | Beta" },
+  { id: "quora", name: "Quora", hosts: ["quora.com"], color: "#b92b27", note: "Images | Video | Beta" },
+  { id: "likee", name: "Likee", hosts: ["likee.video"], color: "#ff2d55", note: "Video | MP3 | Beta" },
+  { id: "sharechat", name: "ShareChat", hosts: ["sharechat.com"], color: "#f26522", note: "Videos | Images | Beta" },
+  { id: "triller", name: "Triller", hosts: ["triller.co"], color: "#111111", note: "Video | MP3 | Beta" },
+  { id: "applemusic", name: "Apple Music", hosts: ["music.apple.com"], color: "#fa243c", note: "Previews | Beta" },
+  { id: "deezer", name: "Deezer", hosts: ["deezer.com"], color: "#a238ff", note: "Audio | Beta" },
+  { id: "tidal", name: "TIDAL", hosts: ["tidal.com"], color: "#111111", note: "Audio | Video | Beta" },
+  { id: "audiomack", name: "Audiomack", hosts: ["audiomack.com"], color: "#ffa200", note: "Audio MP3 | Beta" },
+  { id: "messenger", name: "Messenger", hosts: ["messenger.com", "m.me"], color: "linear-gradient(135deg,#00b2ff,#006aff,#a033ff)", note: "Videos | Photos | GIF | Beta" },
+  { id: "viber", name: "Viber", hosts: ["viber.com"], color: "#7360f2", note: "Videos | Photos | Beta" },
+  { id: "line", name: "LINE", hosts: ["line.me"], color: "#00c300", note: "Videos | Photos | Beta" },
+  { id: "wechat", name: "WeChat", hosts: ["wechat.com", "weixin.qq.com"], color: "#07c160", note: "Videos | Photos | Beta" },
+  { id: "kakaotalk", name: "KakaoTalk", hosts: ["kakao.com", "kakaocorp.com"], color: "#3c1e1e", note: "Videos | Photos | Beta" },
+  { id: "dribbble", name: "Dribbble", hosts: ["dribbble.com"], color: "#ea4c89", note: "Images | GIF | Beta" },
+  { id: "patreon", name: "Patreon", hosts: ["patreon.com"], color: "#ff424d", note: "Video | Audio | Images | Beta" },
+  { id: "substack", name: "Substack", hosts: ["substack.com"], color: "#ff6719", note: "Images | Audio | Beta" },
+  { id: "wattpad", name: "Wattpad", hosts: ["wattpad.com"], color: "#ff6122", note: "Images | Beta" },
+  { id: "youtubemusic", name: "YouTube Music", hosts: ["music.youtube.com"], color: "#ff0000", note: "Audio MP3 | Beta" },
+  { id: "lastfm", name: "Last.fm", hosts: ["last.fm"], color: "#d51007", note: "Audio | Images | Beta" },
+  { id: "genius", name: "Genius", hosts: ["genius.com"], color: "#111111", note: "Images | Audio | Beta" },
+  { id: "goodreads", name: "Goodreads", hosts: ["goodreads.com"], color: "#553b08", note: "Images | Beta" },
+  { id: "letterboxd", name: "Letterboxd", hosts: ["letterboxd.com"], color: "#14181c", note: "Images | Beta" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -69,7 +99,10 @@ function detectPlatform(raw) {
     const u = new URL(extractUrl(raw));
     if (/\.(mp4|webm|mov|m4v|mp3|m4a|jpg|jpeg|png|webp|gif)(\?|$)/i.test(u.pathname))
       return { name: "Direct file", note: "your own media file" };
-    return PLATFORMS.find((p) => p.hosts.some((h) => u.hostname === h || u.hostname.endsWith("." + h))) || null;
+    let best = null, bestLen = -1;
+    for (const p of PLATFORMS) for (const h of p.hosts)
+      if ((u.hostname === h || u.hostname.endsWith("." + h)) && h.length > bestLen) { best = p; bestLen = h.length; }
+    return best;
   } catch { return null; }
 }
 
@@ -210,7 +243,7 @@ function renderResult(data) {
   const speed = $("result-speed");
   if (typeof data.response_time_ms === "number") {
     const secs = (data.response_time_ms / 1000).toFixed(data.response_time_ms < 1000 ? 2 : 1);
-    speed.textContent = data.cached ? `Ready instantly from cache · ${secs}s` : `Ready in ${secs}s`;
+    speed.textContent = data.cached ? `Ready instantly from cache | ${secs}s` : `Ready in ${secs}s`;
     speed.hidden = false;
   } else speed.hidden = true;
   result.hidden = false;
@@ -228,7 +261,7 @@ const mediaOf = (p) => {
   return tags.length ? tags : ["video"];
 };
 $("platform-grid").innerHTML = PLATFORMS.map((p, i) => `
-  <div class="platform-card" data-media="${mediaOf(p).join(" ")}" style="animation-delay:${Math.min(i * 18, 360)}ms">
+  <div class="platform-card" data-index="${i}" data-media="${mediaOf(p).join(" ")}" style="animation-delay:${Math.min(i * 18, 360)}ms">
     <div class="platform-icon" style="background:${p.color}"><img src="/assets/icons/${p.id}.svg" alt="${p.name} icon" loading="lazy" decoding="async" width="25" height="25"></div>
     <h3>${p.name}</h3><p>${p.note}</p>
   </div>`).join("");
@@ -259,12 +292,15 @@ $("theme-btn")?.addEventListener("click", () => {
 
 /* Platform search + media filter */
 let activeFilter = "all";
+let gridExpanded = false;
 function applyPlatformFilter() {
   const q = $("platform-search").value.trim().toLowerCase();
   let visible = 0;
   document.querySelectorAll(".platform-card").forEach((card) => {
+    const searching = q.length > 0 || activeFilter !== "all";
     const show = card.textContent.toLowerCase().includes(q)
-      && (activeFilter === "all" || card.dataset.media.split(" ").includes(activeFilter));
+      && (activeFilter === "all" || card.dataset.media.split(" ").includes(activeFilter))
+      && (gridExpanded || searching || Number(card.dataset.index) < 12);
     card.style.display = show ? "" : "none";
     if (show) visible++;
   });
@@ -280,27 +316,10 @@ document.querySelectorAll(".fpill").forEach((btn) => {
   });
 });
 
-/* 1,204-site index — loaded lazily on first focus so the page stays fast */
-let siteIndex = null;
-async function loadSiteIndex() {
-  if (siteIndex) return siteIndex;
-  try {
-    const res = await fetch("/assets/sites.json");
-    const data = await res.json();
-    siteIndex = data.sites || [];
-  } catch { siteIndex = []; }
-  return siteIndex;
-}
-$("site-search")?.addEventListener("focus", loadSiteIndex, { once: true });
-$("site-search")?.addEventListener("input", async (e) => {
-  const q = e.target.value.trim().toLowerCase();
-  const box = $("site-results"), count = $("site-count");
-  if (!q) { box.hidden = true; box.innerHTML = ""; count.textContent = "1,204 sites supported by the universal engine"; return; }
-  const sites = await loadSiteIndex();
-  const hits = sites.filter((name) => name.toLowerCase().includes(q));
-  box.innerHTML = hits.slice(0, 80).map((name) => `<span>${escapeHtml(name)}</span>`).join("");
-  box.hidden = hits.length === 0;
-  count.textContent = hits.length
-    ? `${hits.length} matching site${hits.length === 1 ? "" : "s"}${hits.length > 80 ? " (showing first 80)" : ""} — paste a public link from any of them above`
-    : "No match in the list — paste the link anyway, the generic extractor may still read it";
+
+$("show-all-btn")?.addEventListener("click", () => {
+  gridExpanded = !gridExpanded;
+  $("show-all-btn").textContent = gridExpanded ? "Show less" : `Show all ${PLATFORMS.length} platforms`;
+  applyPlatformFilter();
 });
+applyPlatformFilter();

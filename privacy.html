@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Privacy Policy — ClipDrop</title>
+<meta name="description" content="ClipDrop privacy policy: no accounts, no link history, no selling data.">
+<link rel="icon" type="image/png" href="/assets/clipdrop-logo-v8.png">
+<link rel="stylesheet" href="/styles.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("clipdrop-theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+  <a class="brand" href="/"><img src="/assets/clipdrop-logo-v8.png" alt="ClipDrop logo" width="42" height="42"><span>Clip<em>Drop</em></span></a>
+  <button id="theme-btn" class="theme-btn" aria-label="Toggle light or dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg></button>
+  <a class="nav-cta" href="/">Downloader</a>
+</div></header>
+
+<main class="legal">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: December 17, 2026 | Powered by J4K iTeach, Inc.</p>
+
+  <h2>The short version</h2>
+  <p>ClipDrop has no accounts and keeps no history of your links. We never ask for your social media password, and we do not sell personal data.</p>
+
+  <h2>What we process</h2>
+  <ul>
+    <li><strong>The link you paste.</strong> It is sent to our server only to fetch the public media you asked for. Results may be cached in memory for up to 10 minutes for speed, then discarded.</li>
+    <li><strong>Basic technical data.</strong> Our hosting providers (for example Vercel) may log IP addresses, browser type, and request times for security and abuse prevention, under their own policies.</li>
+    <li><strong>Theme preference.</strong> Light/dark mode is stored in your browser's local storage. It never leaves your device.</li>
+  </ul>
+
+  <h2>What we do not do</h2>
+  <ul>
+    <li>No accounts, passwords, or social media logins — ever.</li>
+    <li>No download history or profiles of what you saved.</li>
+    <li>No selling or renting of personal data.</li>
+    <li>No storing of the media files themselves; downloads come directly from the platform's servers to your device.</li>
+  </ul>
+
+  <h2>Cookies</h2>
+  <p>ClipDrop itself sets no tracking cookies. Hosting or security providers may set strictly necessary cookies to operate the service.</p>
+
+  <h2>Third-party platforms</h2>
+  <p>When you paste a link, the request is processed by ClipDrop's download engines and the originating platform. Those platforms' own privacy policies apply to their services. ClipDrop is not affiliated with any platform listed on this site.</p>
+
+  <h2>Children</h2>
+  <p>ClipDrop is not directed at children under 13, and we do not knowingly collect their personal information.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions: open an issue on <a href="https://github.com/J4K-iTeach/ClipDrop" target="_blank" rel="noopener">GitHub</a>.</p>
+</main>
+
+<footer class="site-footer"><div class="footer-inner">
+  <nav class="footer-links"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/dmca.html">DMCA</a><a href="/docs.html">Developer API</a></nav>
+  <p class="powered-by">Powered by <strong>J4K iTeach, Inc.</strong></p>
+</div></footer>
+<script>document.getElementById("theme-btn")?.addEventListener("click",()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;localStorage.setItem("clipdrop-theme",n);});</script>
+</body>
+</html>

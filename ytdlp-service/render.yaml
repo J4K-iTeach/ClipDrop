@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: clipdrop-universal
+    name: clipdrop-engine
     runtime: docker
     plan: free
     envVars:

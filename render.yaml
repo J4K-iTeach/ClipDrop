@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: clipdrop-engine
+    runtime: docker
+    plan: free
+    rootDir: ytdlp-service
+    envVars:
+      - key: API_KEY
+        generateValue: true

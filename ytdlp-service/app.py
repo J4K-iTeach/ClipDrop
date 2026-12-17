@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ClipDrop universal engine — yt-dlp (1,200+ sites) + gallery-dl (images).
+"""ClipDrop media engine — yt-dlp (video/audio) + gallery-dl (photos).
 
 POST /            {"url": "...", "format": "auto|video|audio|images", "quality": "1080"}
 GET  /health      status + extractor count
@@ -73,10 +73,17 @@ def pick_downloads(info: dict, want_format: str, quality: str):
             downloads.append({"type": "video", "format": (f.get("ext") or "mp4").upper(),
                               "label": "Download video (may have no sound)",
                               "quality": f"{height(f)}p" if height(f) else "Video", "url": f["url"]})
-    if want_format in ("auto", "audio") and audio:
-        f = audio[0]
-        downloads.append({"type": "audio", "format": (f.get("ext") or "m4a").upper(),
-                          "label": "Download audio only", "quality": "Audio", "url": f["url"]})
+    if want_format in ("auto", "audio"):
+        if audio:
+            f = audio[0]
+            downloads.append({"type": "audio", "format": (f.get("ext") or "m4a").upper(),
+                              "label": "Download audio only", "quality": "Audio", "url": f["url"]})
+        elif progressive:
+            # No separate audio track (common on Facebook reels): the best
+            # progressive file carries the sound, so also offer it as audio.
+            f = progressive[0]
+            downloads.append({"type": "audio", "format": (f.get("ext") or "mp4").upper(),
+                              "label": "Download audio only", "quality": "Audio", "url": f["url"]})
     # Single-file sites: yt-dlp puts the URL on the info dict itself.
     if not downloads and info.get("url"):
         ext = (info.get("ext") or "mp4").lower()
@@ -90,7 +97,7 @@ def via_ytdlp(url: str, want_format: str, quality: str):
     import yt_dlp
     opts = {
         "quiet": True, "no_warnings": True, "noplaylist": True,
-        "socket_timeout": 20, "retries": 1, "extract_flat": False,
+        "socket_timeout": 15, "retries": 0, "extractor_retries": 0, "extract_flat": False,
         "skip_download": True, "nocheckcertificate": False,
     }
     with yt_dlp.YoutubeDL(opts) as ydl:
@@ -100,6 +107,10 @@ def via_ytdlp(url: str, want_format: str, quality: str):
     if info.get("is_live"):
         raise ValueError("Live streams cannot be saved. Paste a finished video or clip link.")
     downloads = pick_downloads(info, want_format, quality)
+    if want_format in ("auto", "images") and info.get("thumbnail"):
+        downloads.append({"type": "image", "format": "JPG",
+                          "label": "Download cover image", "quality": "Full size",
+                          "url": info["thumbnail"]})
     if not downloads:
         raise ValueError("No downloadable media found on that page.")
     kind = "images" if all(d["type"] == "image" for d in downloads) else \
@@ -121,16 +132,28 @@ def via_gallery_dl(url: str):
     """Image galleries / carousels that yt-dlp does not handle."""
     out = subprocess.run(
         [sys.executable, "-m", "gallery_dl", "-g", "--range", "1-30", url],
-        capture_output=True, text=True, timeout=45)
+        capture_output=True, text=True, timeout=25)
     urls = [l.strip() for l in out.stdout.splitlines() if l.strip().startswith("http")]
-    images = [u for u in urls if IMG_EXT.search(u)]
-    if not images:
-        raise ValueError("No images found on that page.")
+    downloads = []
+    for u in urls:
+        if IMG_EXT.search(u):
+            downloads.append({"type": "image", "format": "JPG",
+                              "label": f"Download image {len(downloads)+1}",
+                              "quality": "Full size", "url": u})
+        elif re.search(r"\.(mp4|webm|mov)(\?|$)", u, re.I):
+            downloads.append({"type": "video", "format": "MP4",
+                              "label": "Download video", "quality": "Full size", "url": u})
+        elif re.search(r"\.(mp3|m4a|opus|ogg)(\?|$)", u, re.I):
+            downloads.append({"type": "audio", "format": "MP3",
+                              "label": "Download audio only", "quality": "Audio", "url": u})
+    if not downloads:
+        raise ValueError("No media found on that page.")
+    images = [d["url"] for d in downloads if d["type"] == "image"]
     return {
-        "ok": True, "platform": "Web", "kind": "images",
-        "title": "Images", "author": "", "thumbnail": images[0],
-        "downloads": [{"type": "image", "format": "JPG", "label": f"Download image {i+1}",
-                       "quality": "Full size", "url": u} for i, u in enumerate(images)],
+        "ok": True, "platform": "Web",
+        "kind": "images" if images and len(images) == len(downloads) else "mixed",
+        "title": "Media", "author": "", "thumbnail": images[0] if images else "",
+        "downloads": downloads,
     }
 
 def handle(payload: dict):
@@ -168,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 count = len(yt_dlp.extractor.gen_extractors())
             except Exception:
                 count = 0
-            return self._send(200, {"ok": True, "service": "ClipDrop universal engine",
+            return self._send(200, {"ok": True, "service": "ClipDrop media engine",
                                     "extractors": count, "auth_required": bool(API_KEY)})
         return self._send(404, {"ok": False, "code": "not_found", "message": "POST / with {url}."})
     def do_POST(self):
@@ -185,5 +208,5 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 if __name__ == "__main__":
-    print(f"ClipDrop universal engine on :{PORT}", flush=True)
+    print(f"ClipDrop media engine on :{PORT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
